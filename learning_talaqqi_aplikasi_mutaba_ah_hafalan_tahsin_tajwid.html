@@ -1,0 +1,2797 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learning Talaqqi — Sistem Mutaba'ah Hafalan, Tahsin & Tajwid</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Amiri (Arabic) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- FontAwesome Icons via CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            arabic: ['"Amiri"', 'serif'],
+          },
+          colors: {
+            emerald: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            gold: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Pola Islami Halus untuk Banner */
+    .islamic-pattern {
+      background-color: #065f46;
+      background-image: radial-gradient(rgba(251, 191, 36, 0.14) 1.5px, transparent 1.5px),
+                        radial-gradient(rgba(255, 255, 255, 0.08) 1.5px, #065f46 1.5px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+
+    .arabic-text {
+      font-family: 'Amiri', serif;
+      direction: rtl;
+      line-height: 2.1;
+    }
+
+    /* Animasi Transisi Halus */
+    .tab-pane {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Pengaturan Cetak A4 / F4 Resmi */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      #print-area {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      .print-break-inside-avoid {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="no-print fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Custom Confirmation Modal (Pengganti confirm()) -->
+  <div id="confirm-modal" class="no-print fixed inset-0 z-[90] hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100 animate-[fadeIn_0.15s_ease-out]">
+      <div class="flex items-start gap-4">
+        <div id="confirm-icon-wrap" class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 text-lg">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div class="flex-1">
+          <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Konfirmasi Tindakan</h3>
+          <p id="confirm-message" class="text-sm text-slate-600 mt-1 leading-relaxed">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 mt-6">
+        <button id="confirm-cancel-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+          Batal
+        </button>
+        <button id="confirm-ok-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-sm">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan Sekolah & Identitas -->
+  <div id="school-settings-modal" class="no-print fixed inset-0 z-[80] hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 border border-slate-100 my-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <i class="fa-solid fa-school text-lg"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Pengaturan Identitas Sekolah</h3>
+            <p class="text-xs text-slate-500">Kustomisasi kop kartu hafalan, logo, dan nama pembimbing</p>
+          </div>
+        </div>
+        <button onclick="closeSchoolSettingsModal()" class="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="school-settings-form" class="mt-5 space-y-4">
+        <div class="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div id="settings-logo-preview" class="w-20 h-20 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+            <!-- Rendered dynamically -->
+          </div>
+          <div class="flex-1 text-center sm:text-left">
+            <label class="block text-sm font-bold text-slate-800">Logo Lembaga / Sekolah</label>
+            <p class="text-xs text-slate-500 mt-0.5">Unggah gambar PNG/JPG (maks. 500KB) atau gunakan ikon islami bawaan.</p>
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-2.5">
+              <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition shadow-sm inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-upload"></i> Unggah Logo
+                <input type="file" id="school-logo-input" accept="image/*" class="hidden" />
+              </label>
+              <button type="button" onclick="resetSchoolLogo()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+                Gunakan Ikon Bawaan
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama Sekolah / Lembaga Tahfidz *</label>
+            <input type="text" id="set-school-name" required placeholder="Contoh: SMP Darma Bakti Kota Bogor" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 text-sm outline-none transition" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Alamat Lengkap Sekolah (Untuk Kop Cetak)</label>
+            <input type="text" id="set-school-address" placeholder="Jl. Raya Pendidikan No. 12, Kota Bogor" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 text-sm outline-none transition" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Tahun Ajaran / Semester</label>
+            <input type="text" id="set-academic-year" placeholder="2026/2027 - Semester Ganjil" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 text-sm outline-none transition" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Kota / Tempat Tanda Tangan</label>
+            <input type="text" id="set-school-city" placeholder="Kota Bogor" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 text-sm outline-none transition" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama Koordinator / Guru Pembimbing</label>
+            <input type="text" id="set-teacher-name" placeholder="Ustadz Ahmad Fauzi, S.Pd.I" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 text-sm outline-none transition" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama Kepala Sekolah</label>
+            <input type="text" id="set-principal-name" placeholder="Dr. H. Ridwan Kamil, M.Pd" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 text-sm outline-none transition" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
+          <button type="button" onclick="closeSchoolSettingsModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit Siswa -->
+  <div id="student-modal" class="no-print fixed inset-0 z-[80] hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-100 my-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center">
+            <i class="fa-solid fa-user-graduate text-lg"></i>
+          </div>
+          <div>
+            <h3 id="student-modal-title" class="text-lg font-bold text-slate-900">Tambah Data Siswa Baru</h3>
+            <p class="text-xs text-slate-500">Lengkapi biodata santri/siswa dan target capaian</p>
+          </div>
+        </div>
+        <button onclick="closeStudentModal()" class="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="student-form" class="mt-5 space-y-4">
+        <input type="hidden" id="student-id" />
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama Lengkap Siswa *</label>
+          <input type="text" id="student-name" required placeholder="Contoh: Muhammad Fatih Al-Ghazali" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 text-sm outline-none transition" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">NIS / NISN (Opsional)</label>
+            <input type="text" id="student-nis" placeholder="Contoh: 20260701" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 text-sm outline-none transition" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Rombongan Kelas (Rombel) *</label>
+            <input type="text" id="student-class" list="class-suggestions" required placeholder="Contoh: 7A, 8B, 9A" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 text-sm outline-none transition" />
+            <datalist id="class-suggestions"></datalist>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Kelompok Halaqah / Pembimbing</label>
+            <input type="text" id="student-halaqah" placeholder="Contoh: Halaqah Abu Bakar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 text-sm outline-none transition" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">No. WhatsApp Orang Tua</label>
+            <input type="tel" id="student-parent-wa" placeholder="Contoh: 6281234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 text-sm outline-none transition" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Jalur / Program Utama *</label>
+            <select id="student-program" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 text-sm outline-none transition bg-white">
+              <option value="Iqra">Bimbingan Iqra (Jilid 1 - 6)</option>
+              <option value="Tahfidz">Tahfidz Al-Qur'an (Juz 1 - 30)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Target Semester Ini *</label>
+            <input type="text" id="student-target" required placeholder="Contoh: Khatam Iqra 6 / Hafal Juz 30" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 text-sm outline-none transition" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
+          <button type="button" onclick="closeStudentModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-check"></i> Simpan Siswa
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Detail & Checklist Ketuntasan Siswa -->
+  <div id="checklist-modal" class="no-print fixed inset-0 z-[80] hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 border border-slate-100 my-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Checklist Ketuntasan & Target</span>
+          <h3 id="checklist-student-name" class="text-lg font-bold text-slate-900 mt-0.5">Nama Siswa</h3>
+          <p id="checklist-student-meta" class="text-xs text-slate-500">Kelas • Target</p>
+        </div>
+        <button onclick="closeChecklistModal()" class="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-5 max-h-[68vh] overflow-y-auto pr-1">
+        <!-- Checklist Iqra 1 - 6 -->
+        <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-sm font-bold text-amber-900 flex items-center gap-2">
+              <i class="fa-solid fa-book-open text-amber-600"></i> Ketuntasan Bacaan Iqra (Jilid 1 – 6)
+            </h4>
+            <span id="checklist-iqra-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-200/70 text-amber-900">0/6 Tuntas</span>
+          </div>
+          <div id="checklist-iqra-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+        </div>
+
+        <!-- Checklist Juz 1 - 30 -->
+        <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-sm font-bold text-emerald-900 flex items-center gap-2">
+              <i class="fa-solid fa-quran text-emerald-600"></i> Ketuntasan Hafalan Al-Qur'an (Juz 1 – 30)
+            </h4>
+            <span id="checklist-juz-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-200/70 text-emerald-900">0/30 Juz</span>
+          </div>
+          <p class="text-xs text-emerald-700 mb-3">Klik nomor Juz untuk menandai tuntas/khatam (otomatis terhitung dalam progres dasbor & kartu cetak).</p>
+          <div id="checklist-juz-grid" class="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-10 gap-2"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-4 mt-4 border-t border-slate-100">
+        <button onclick="closeChecklistModal()" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition">
+          Selesai & Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYOUT UTAMA APLIKASI -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- SIDEBAR DESKTOP / TABLET BESAR -->
+    <aside class="no-print hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-white border-r border-slate-200/80 z-30">
+      <!-- Brand & School Header -->
+      <div class="p-5 islamic-pattern text-white">
+        <div class="flex items-center gap-3.5">
+          <div id="sidebar-logo" class="w-12 h-12 rounded-2xl bg-white/95 text-emerald-700 flex items-center justify-center shadow-md overflow-hidden shrink-0">
+            <!-- Logo Rendered Dynamically -->
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded-md bg-amber-400 text-emerald-950">Talaqqi</span>
+              <span class="text-[11px] text-emerald-200 font-medium truncate" id="sidebar-year">2026/2027</span>
+            </div>
+            <h1 class="text-base font-extrabold tracking-tight leading-snug mt-1 truncate">Learning Talaqqi</h1>
+            <p id="sidebar-school-name" class="text-xs text-emerald-100/90 truncate font-medium">SMP Darma Bakti Kota Bogor</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 px-3.5 py-5 space-y-1.5 overflow-y-auto">
+        <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Menu Utama</p>
+
+        <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition">
+          <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+          <span>Dasbor Capaian</span>
+        </button>
+
+        <button onclick="switchTab('setoran')" data-nav="setoran" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition">
+          <i class="fa-solid fa-microphone-lines w-5 text-center"></i>
+          <span>Setoran & Penilaian</span>
+        </button>
+
+        <button onclick="switchTab('siswa')" data-nav="siswa" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition">
+          <i class="fa-solid fa-users w-5 text-center"></i>
+          <span>Data Siswa & Rombel</span>
+        </button>
+
+        <button onclick="switchTab('tajwid')" data-nav="tajwid" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition">
+          <i class="fa-solid fa-book-quran w-5 text-center"></i>
+          <span>Modul Tajwid & Tahsin</span>
+        </button>
+
+        <p class="px-3 pt-4 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Layanan Wali & Cetak</p>
+
+        <button onclick="switchTab('ortu')" data-nav="ortu" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition">
+          <i class="fa-solid fa-user-shield w-5 text-center"></i>
+          <span>Mode Kontrol Orang Tua</span>
+        </button>
+
+        <button onclick="switchTab('cetak')" data-nav="cetak" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition">
+          <i class="fa-solid fa-print w-5 text-center"></i>
+          <span>Cetak Kartu Hafalan</span>
+        </button>
+      </nav>
+
+      <!-- Footer Pengaturan Sekolah -->
+      <div class="p-4 border-t border-slate-100 bg-slate-50/70 space-y-2">
+        <button onclick="openSchoolSettingsModal()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 text-slate-700 text-xs font-bold transition shadow-sm">
+          <span class="flex items-center gap-2"><i class="fa-solid fa-gear text-emerald-600"></i> Pengaturan Sekolah</span>
+          <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <div class="flex-1 lg:pl-72 flex flex-col min-h-screen pb-20 lg:pb-0">
+
+      <!-- TOP HEADER MOBILE & TABLET -->
+      <header class="no-print sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 py-3.5">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="mobile-logo" class="lg:hidden w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0 overflow-hidden"></div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h2 id="page-title" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">Dasbor Capaian & Target</h2>
+                <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200" id="header-school-badge">
+                  SMP Darma Bakti Kota Bogor
+                </span>
+              </div>
+              <p id="mobile-school-sub" class="lg:hidden text-xs text-slate-500 truncate">Learning Talaqqi • SMP Darma Bakti Kota Bogor</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="switchTab('setoran')" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+              <i class="fa-solid fa-plus"></i> Input Setoran
+            </button>
+            <button onclick="openSchoolSettingsModal()" title="Pengaturan Sekolah & Logo" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              <i class="fa-solid fa-gear"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN WORKSPACE CONTAINER -->
+      <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: DASBOR CAPAIAN & TARGET                            -->
+        <!-- ========================================================= -->
+        <section id="tab-dashboard" class="tab-pane space-y-6">
+          <!-- Hero Welcome Banner -->
+          <div class="islamic-pattern rounded-2xl p-6 sm:p-7 text-white shadow-lg relative overflow-hidden">
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
+              <div class="space-y-1.5 max-w-2xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-amber-300 text-xs font-bold">
+                  <i class="fa-solid fa-star-and-crescent"></i>
+                  <span id="hero-academic-year">Tahun Ajaran 2026/2027</span>
+                </div>
+                <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight">
+                  Selamat Datang di Learning Talaqqi
+                </h3>
+                <p class="text-sm text-emerald-100 leading-relaxed">
+                  Sistem mutaba'ah digital terpadu <strong id="hero-school-name" class="text-white">SMP Darma Bakti Kota Bogor</strong> untuk memantau setoran ziyadah, muroja'ah, perbaikan tahsin, dan penguasaan tajwid dari Iqra 1–6 hingga Juz 1–30.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2.5 shrink-0">
+                <button onclick="switchTab('setoran')" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-xs sm:text-sm transition shadow-md flex items-center gap-2">
+                  <i class="fa-solid fa-microphone-lines"></i> Mulai Simak Setoran
+                </button>
+                <button onclick="switchTab('cetak')" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm backdrop-blur-sm transition flex items-center gap-2">
+                  <i class="fa-solid fa-print"></i> Cetak Kartu
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Kartu Statistik Utama -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shrink-0">
+                <i class="fa-solid fa-user-graduate"></i>
+              </div>
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Santri / Siswa</p>
+                <h4 id="stat-total-students" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</h4>
+                <p id="stat-total-classes" class="text-xs text-emerald-600 font-medium mt-0.5">0 Rombongan Kelas</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-xl shrink-0">
+                <i class="fa-solid fa-book-open-reader"></i>
+              </div>
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Setoran Bulan Ini</p>
+                <h4 id="stat-month-records" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</h4>
+                <p id="stat-total-records" class="text-xs text-slate-500 font-medium mt-0.5">Total 0 riwayat tercatat</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shrink-0">
+                <i class="fa-solid fa-award"></i>
+              </div>
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Predikat Mumtaz & Jayyid</p>
+                <h4 id="stat-mumtaz-rate" class="text-2xl font-extrabold text-slate-900 mt-0.5">0%</h4>
+                <p class="text-xs text-amber-700 font-medium mt-0.5">Kualitas kelancaran & tajwid</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl shrink-0">
+                <i class="fa-solid fa-trophy"></i>
+              </div>
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Khatam Iqra / Juz 30</p>
+                <h4 id="stat-graduated" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</h4>
+                <p class="text-xs text-indigo-600 font-medium mt-0.5">Siswa tuntas target dasar</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grafik Progress per Rombel & Leaderboard -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Progres per Rombongan Kelas -->
+            <div class="lg:col-span-2 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                <div>
+                  <h4 class="text-base font-extrabold text-slate-900">Capaian Target per Rombongan Kelas</h4>
+                  <p class="text-xs text-slate-500">Persentase rata-rata ketuntasan Iqra 1–6 & Hafalan Juz 1–30 per kelas</p>
+                </div>
+                <button onclick="switchTab('siswa')" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 inline-flex items-center gap-1">
+                  Kelola Siswa <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+              <div id="class-progress-list" class="mt-4 space-y-4"></div>
+            </div>
+
+            <!-- Leaderboard Apresiasi Siswa -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col">
+              <div class="pb-4 border-b border-slate-100">
+                <h4 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                  <i class="fa-solid fa-medal text-amber-500"></i> Santri Terbaik & Terajin
+                </h4>
+                <p class="text-xs text-slate-500">Berdasarkan capaian Juz/Iqra & skor nilai setoran</p>
+              </div>
+              <div id="leaderboard-list" class="mt-4 space-y-3 flex-1"></div>
+            </div>
+          </div>
+
+          <!-- Monitoring Progres Individu & Aktivitas Terbaru -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Daftar Capaian Individu -->
+            <div class="lg:col-span-2 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                <div>
+                  <h4 class="text-base font-extrabold text-slate-900">Monitoring Progres Individu Siswa</h4>
+                  <p class="text-xs text-slate-500">Klik tombol checklist untuk memperbarui ketuntasan Juz 1–30 atau Iqra 1–6</p>
+                </div>
+                <select id="dashboard-class-filter" onchange="renderDashboard()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-slate-50 outline-none">
+                  <option value="ALL">Semua Kelas</option>
+                </select>
+              </div>
+              <div id="individual-progress-list" class="mt-4 space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Setoran Terbaru -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+              <div class="pb-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                  <h4 class="text-base font-extrabold text-slate-900">Setoran Terbaru</h4>
+                  <p class="text-xs text-slate-500">5 catatan talaqqi terakhir</p>
+                </div>
+                <button onclick="switchTab('setoran')" class="text-xs font-bold text-emerald-600 hover:underline">Lihat Semua</button>
+              </div>
+              <div id="recent-records-list" class="mt-4 space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: SETORAN HAFALAN, MUROJA'AH, TAHSIN & TAJWID        -->
+        <!-- ========================================================= -->
+        <section id="tab-setoran" class="tab-pane hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Form Pencatatan Setoran (5 Kolom di Desktop) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm h-fit">
+              <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                  <i class="fa-solid fa-pen-to-square text-lg"></i>
+                </div>
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900">Form Setoran & Penilaian Talaqqi</h3>
+                  <p class="text-xs text-slate-500">Input hasil simakan ziyadah, muroja'ah, tahsin & tajwid</p>
+                </div>
+              </div>
+
+              <form id="record-form" class="mt-5 space-y-4">
+                <!-- Filter Kelas & Pilih Siswa -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Filter Kelas</label>
+                    <select id="rec-filter-class" onchange="populateRecordStudentDropdown()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold bg-slate-50 outline-none">
+                      <option value="ALL">Semua Kelas</option>
+                    </select>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Nama Siswa *</label>
+                    <select id="rec-student-id" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 text-sm font-semibold bg-white outline-none">
+                      <option value="">-- Pilih Siswa --</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Tanggal & Jenis Kegiatan -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Setoran *</label>
+                    <input type="date" id="rec-date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 text-sm outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Jenis Kegiatan *</label>
+                    <select id="rec-type" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 text-sm font-semibold bg-white outline-none">
+                      <option value="Ziyadah">Ziyadah (Hafalan Baru)</option>
+                      <option value="Muroja'ah">Muroja'ah (Mengulang)</option>
+                      <option value="Tahsin">Tahsin (Perbaikan Bacaan)</option>
+                      <option value="Bimbingan Tajwid">Bimbingan Tajwid</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Pilihan Kategori Materi: Iqra atau Al-Qur'an -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-600">Tingkat / Materi Bacaan *</label>
+                    <div class="inline-flex rounded-lg bg-slate-200/80 p-0.5">
+                      <button type="button" id="btn-mode-quran" onclick="setMaterialCategory('Quran')" class="px-3 py-1 rounded-md text-xs font-bold bg-emerald-600 text-white shadow-sm transition">
+                        Al-Qur'an (Juz 1–30)
+                      </button>
+                      <button type="button" id="btn-mode-iqra" onclick="setMaterialCategory('Iqra')" class="px-3 py-1 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                        Iqra (1–6)
+                      </button>
+                    </div>
+                  </div>
+                  <input type="hidden" id="rec-category" value="Quran" />
+
+                  <!-- Sub-form Al-Qur'an -->
+                  <div id="material-quran-fields" class="space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Juz (1 - 30)</label>
+                        <select id="rec-juz" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none"></select>
+                      </div>
+                      <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Surah (114 Surah)</label>
+                        <select id="rec-surah" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none"></select>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Dari Ayat</label>
+                        <input type="number" id="rec-ayat-start" min="1" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Sampai Ayat</label>
+                        <input type="number" id="rec-ayat-end" min="1" value="10" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Sub-form Iqra -->
+                  <div id="material-iqra-fields" class="hidden grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-600 mb-1">Jilid Iqra</label>
+                      <select id="rec-iqra-jilid" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+                        <option value="1">Iqra Jilid 1</option>
+                        <option value="2">Iqra Jilid 2</option>
+                        <option value="3">Iqra Jilid 3</option>
+                        <option value="4">Iqra Jilid 4</option>
+                        <option value="5">Iqra Jilid 5</option>
+                        <option value="6">Iqra Jilid 6</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-600 mb-1">Halaman</label>
+                      <input type="text" id="rec-iqra-page" placeholder="Contoh: Hal. 12 - 15" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none" />
+                    </div>
+                  </div>
+
+                  <!-- Opsi Otomatis Tandai Tuntas -->
+                  <label class="flex items-center gap-2 pt-1 cursor-pointer select-none">
+                    <input type="checkbox" id="rec-mark-complete" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300" />
+                    <span class="text-xs font-semibold text-emerald-800">Tandai Juz / Jilid Iqra ini telah TUNTAS / KHATAM</span>
+                  </label>
+                </div>
+
+                <!-- Penilaian Guru Pembimbing -->
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Kelancaran & Makhraj (0-100)</label>
+                    <input type="number" id="rec-score-fluency" min="0" max="100" value="90" oninput="updateAutoPredicate()" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-emerald-500 text-sm font-bold outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Ketepatan Tajwid (0-100)</label>
+                    <input type="number" id="rec-score-tajwid" min="0" max="100" value="88" oninput="updateAutoPredicate()" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-emerald-500 text-sm font-bold outline-none" />
+                  </div>
+                </div>
+
+                <!-- Predikat Otomatis -->
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                  <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Predikat Otomatis</span>
+                    <p id="rec-predicate-label" class="text-sm font-extrabold text-emerald-900">Mumtaz (Istimewa / A)</p>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-[11px] font-semibold text-emerald-600">Rata-rata Skor</span>
+                    <p id="rec-avg-score" class="text-lg font-extrabold text-emerald-700">89</p>
+                  </div>
+                </div>
+
+                <!-- Catatan Tajwid & Status Paraf -->
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Catatan Perbaikan Tajwid / Pesan untuk Orang Tua</label>
+                  <textarea id="rec-notes" rows="2" placeholder="Contoh: Perhatikan panjang bacaan Mad Thabi'i dan dengung Ghunnah pada QS. An-Naba." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-emerald-500 text-sm outline-none"></textarea>
+                </div>
+
+                <div class="flex items-center justify-between pt-1">
+                  <label class="flex items-center gap-2 cursor-pointer select-none">
+                    <input type="checkbox" id="rec-parent-signed" class="w-4 h-4 rounded text-emerald-600 border-slate-300" />
+                    <span class="text-xs font-semibold text-slate-700">Sudah Diparaf Orang Tua di Rumah</span>
+                  </label>
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow-md flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-circle-check"></i> Simpan Catatan Setoran
+                </button>
+              </form>
+            </div>
+
+            <!-- Riwayat Setoran & Filter (7 Kolom di Desktop) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900">Riwayat Setoran & Penilaian</h3>
+                  <p class="text-xs text-slate-500">Daftar lengkap catatan talaqqi siswa</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <input type="text" id="history-search" oninput="renderRecordsTable()" placeholder="Cari siswa / surah..." class="px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-emerald-500" />
+                  <select id="history-filter-type" onchange="renderRecordsTable()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50 outline-none">
+                    <option value="ALL">Semua Jenis</option>
+                    <option value="Ziyadah">Ziyadah</option>
+                    <option value="Muroja'ah">Muroja'ah</option>
+                    <option value="Tahsin">Tahsin</option>
+                    <option value="Bimbingan Tajwid">Bimbingan Tajwid</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="records-list-container" class="mt-4 space-y-3 flex-1 overflow-y-auto max-h-[650px] pr-1"></div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: MANAJEMEN DATA SISWA & ROMBONGAN BELAJAR           -->
+        <!-- ========================================================= -->
+        <section id="tab-siswa" class="tab-pane hidden space-y-6">
+          <!-- Action Toolbar -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">Manajemen Siswa & Rombongan Kelas</h3>
+              <p class="text-xs text-slate-500">Kelola biodata siswa, kelompok halaqah, target Iqra/Tahfidz, serta backup data JSON/CSV</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openStudentModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm flex items-center gap-2">
+                <i class="fa-solid fa-user-plus"></i> Tambah Siswa
+              </button>
+              <button onclick="exportCSV()" class="px-3.5 py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-file-excel"></i> Ekspor CSV
+              </button>
+              <button onclick="exportBackupJSON()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-download"></i> Backup JSON
+              </button>
+              <label class="cursor-pointer px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-upload"></i> Impor JSON
+                <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+              </label>
+              <button onclick="confirmClearDummy()" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-trash-can"></i> Kosongkan Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter & Search Bar -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="student-search" oninput="renderStudentsTable()" placeholder="Cari nama lengkap siswa, NIS, atau kelompok halaqah..." class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+            </div>
+            <select id="student-filter-class" onchange="renderStudentsTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-slate-50 outline-none">
+              <option value="ALL">Semua Rombel / Kelas</option>
+            </select>
+            <select id="student-filter-program" onchange="renderStudentsTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-slate-50 outline-none">
+              <option value="ALL">Semua Program</option>
+              <option value="Iqra">Bimbingan Iqra (1-6)</option>
+              <option value="Tahfidz">Tahfidz (Juz 1-30)</option>
+            </select>
+          </div>
+
+          <!-- Tabel Data Siswa Responsif -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                    <th class="py-3.5 px-4">Siswa & NIS</th>
+                    <th class="py-3.5 px-4">Rombel & Halaqah</th>
+                    <th class="py-3.5 px-4">Program & Target</th>
+                    <th class="py-3.5 px-4">Progres Capaian</th>
+                    <th class="py-3.5 px-4 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="students-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 4: MODUL TAJWID & TAHSIN (PANDUAN BIMBINGAN BELAJAR)  -->
+        <!-- ========================================================= -->
+        <section id="tab-tajwid" class="tab-pane hidden space-y-6">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Referensi Bimbingan Belajar</span>
+                <h3 class="text-lg font-extrabold text-slate-900 mt-0.5">Modul Ringkas Ilmu Tajwid & Tahsin</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Panduan praktis hukum bacaan Al-Qur'an untuk guru pembimbing dan orang tua di rumah</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5" id="tajwid-category-tabs"></div>
+            </div>
+
+            <div id="tajwid-content-grid" class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 5: MODE KONTROL ORANG TUA (PORTAL WALI MURID)         -->
+        <!-- ========================================================= -->
+        <section id="tab-ortu" class="tab-pane hidden space-y-6">
+          <div class="bg-gradient-to-r from-teal-700 to-emerald-800 rounded-2xl p-6 text-white shadow-md">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-amber-300 text-xs font-bold mb-2">
+                  <i class="fa-solid fa-house-chimney-user"></i> Portal Kontrol & Sinergi Orang Tua
+                </span>
+                <h3 class="text-xl font-extrabold">Pantau Perkembangan Hafalan & Bacaan Putra-Putri Anda</h3>
+                <p class="text-xs sm:text-sm text-emerald-100 mt-1">Pilih nama siswa untuk melihat capaian, catatan perbaikan tajwid dari guru, serta memberikan paraf muroja'ah rumah.</p>
+              </div>
+              <div class="w-full md:w-80 shrink-0">
+                <label class="block text-xs font-bold text-emerald-200 mb-1">Pilih Nama Siswa / Putra-Putri:</label>
+                <select id="parent-student-select" onchange="renderParentPortal()" class="w-full px-3.5 py-2.5 rounded-xl bg-white text-slate-900 font-bold text-sm shadow-sm outline-none"></select>
+              </div>
+            </div>
+          </div>
+
+          <div id="parent-portal-content" class="space-y-6"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 6: CETAK KARTU HAFALAN & BUKU MUTABA'AH               -->
+        <!-- ========================================================= -->
+        <section id="tab-cetak" class="tab-pane hidden space-y-6">
+          <!-- Panel Kontrol Cetak (Tidak ikut tercetak) -->
+          <div class="no-print bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
+              <div class="sm:w-64">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Pilih Siswa untuk Kartu Mutaba'ah:</label>
+                <select id="print-student-select" onchange="renderPrintCard()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-slate-50 outline-none"></select>
+              </div>
+              <div class="sm:w-52">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Format Kartu Cetak:</label>
+                <select id="print-template-type" onchange="renderPrintCard()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-slate-50 outline-none">
+                  <option value="individu">Kartu Mutaba'ah Individu (A4)</option>
+                  <option value="rekap_kelas">Rekap Capaian per Kelas (A4)</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <button onclick="window.print()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow-md flex items-center gap-2">
+                <i class="fa-solid fa-print"></i> Cetak / Simpan PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Area Pratinjau Kartu Hafalan Resmi (Siap Cetak A4) -->
+          <div id="print-area" class="bg-white rounded-2xl p-6 sm:p-10 border border-slate-200 shadow-sm max-w-4xl mx-auto"></div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- BOTTOM NAVIGATION BAR (KHUSUS HP & TABLET KECIL) -->
+    <nav class="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+      <button onclick="switchTab('dashboard')" data-nav="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-bold transition">
+        <i class="fa-solid fa-chart-pie text-base mb-0.5"></i>
+        <span>Dasbor</span>
+      </button>
+      <button onclick="switchTab('setoran')" data-nav="setoran" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-bold transition">
+        <i class="fa-solid fa-microphone-lines text-base mb-0.5"></i>
+        <span>Setoran</span>
+      </button>
+      <button onclick="switchTab('siswa')" data-nav="siswa" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-bold transition">
+        <i class="fa-solid fa-users text-base mb-0.5"></i>
+        <span>Siswa</span>
+      </button>
+      <button onclick="switchTab('tajwid')" data-nav="tajwid" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-bold transition">
+        <i class="fa-solid fa-book-quran text-base mb-0.5"></i>
+        <span>Tajwid</span>
+      </button>
+      <button onclick="switchTab('ortu')" data-nav="ortu" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-bold transition">
+        <i class="fa-solid fa-user-shield text-base mb-0.5"></i>
+        <span>Ortu</span>
+      </button>
+      <button onclick="switchTab('cetak')" data-nav="cetak" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-bold transition">
+        <i class="fa-solid fa-print text-base mb-0.5"></i>
+        <span>Cetak</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC (STANDALONE + LOCALSTORAGE)              -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * Daftar Lengkap 114 Surah Al-Qur'an untuk Dropdown Setoran
+     */
+    const SURAH_LIST = [
+      "1. Al-Fatihah", "2. Al-Baqarah", "3. Ali 'Imran", "4. An-Nisa'", "5. Al-Ma'idah",
+      "6. Al-An'am", "7. Al-A'raf", "8. Al-Anfal", "9. At-Taubah", "10. Yunus",
+      "11. Hud", "12. Yusuf", "13. Ar-Ra'd", "14. Ibrahim", "15. Al-Hijr",
+      "16. An-Nahl", "17. Al-Isra'", "18. Al-Kahf", "19. Maryam", "20. Ta-Ha",
+      "21. Al-Anbiya'", "22. Al-Hajj", "23. Al-Mu'minun", "24. An-Nur", "25. Al-Furqan",
+      "26. Asy-Syu'ara'", "27. An-Naml", "28. Al-Qasas", "29. Al-'Ankabut", "30. Ar-Rum",
+      "31. Luqman", "32. As-Sajdah", "33. Al-Ahzab", "34. Saba'", "35. Fatir",
+      "36. Ya-Sin", "37. As-Saffat", "38. Sad", "39. Az-Zumar", "40. Ghafir",
+      "41. Fussilat", "42. Asy-Syura", "43. Az-Zukhruf", "44. Ad-Dukhan", "45. Al-Jasiyah",
+      "46. Al-Ahqaf", "47. Muhammad", "48. Al-Fath", "49. Al-Hujurat", "50. Qaf",
+      "51. Az-Zariyat", "52. At-Tur", "53. An-Najm", "54. Al-Qamar", "55. Ar-Rahman",
+      "56. Al-Waqi'ah", "57. Al-Hadid", "58. Al-Mujadilah", "59. Al-Hasyr", "60. Al-Mumtahanah",
+      "61. As-Saff", "62. Al-Jumu'ah", "63. Al-Munafiqun", "64. At-Tagabun", "65. At-Talaq",
+      "66. At-Tahrim", "67. Al-Mulk", "68. Al-Qalam", "69. Al-Haqqah", "70. Al-Ma'arij",
+      "71. Nuh", "72. Al-Jinn", "73. Al-Muzzammil", "74. Al-Muddassir", "75. Al-Qiyamah",
+      "76. Al-Insan", "77. Al-Mursalat", "78. An-Naba'", "79. An-Nazi'at", "80. 'Abasa",
+      "81. At-Takwir", "82. Al-Infitar", "83. Al-Mutaffifin", "84. Al-Insyiqaq", "85. Al-Buruj",
+      "86. At-Tariq", "87. Al-A'la", "88. Al-Gasyiyah", "89. Al-Fajr", "90. Al-Balad",
+      "91. Asy-Syams", "92. Al-Lail", "93. Ad-Duha", "94. Asy-Syarh", "95. At-Tin",
+      "96. Al-'Alaq", "97. Al-Qadr", "98. Al-Bayyinah", "99. Az-Zalzalah", "100. Al-'Adiyat",
+      "101. Al-Qari'ah", "102. At-Takasur", "103. Al-'Asr", "104. Al-Humazah", "105. Al-Fil",
+      "106. Quraisy", "107. Al-Ma'un", "108. Al-Kausar", "109. Al-Kafirun", "110. An-Nasr",
+      "111. Al-Lahab", "112. Al-Ikhlas", "113. Al-Falaq", "114. An-Nas"
+    ];
+
+    /**
+     * Data Materi Modul Tajwid & Tahsin Interaktif
+     */
+    const TAJWID_MODULES = [
+      {
+        category: "Nun Sukun & Tanwin",
+        title: "1. Idzhar Halqi (Jelas)",
+        rule: "Apabila Nun Sukun (نْ) atau Tanwin (ـً ـٍ ـٌ) bertemu salah satu huruf tenggorokan: ء هـ ع ح غ خ. Dibaca jelas tanpa dengung.",
+        arabic: "مَنْ آمَنَ • عَلِيمٌ حَكِيمٌ",
+        latin: "Man aamana • 'Aliimun hakiim",
+        tip: "Pastikan ujung lidah menyentuh langit-langit atas dengan tegas dan tidak menahan suara."
+      },
+      {
+        category: "Nun Sukun & Tanwin",
+        title: "2. Idgham Bighunnah (Melebur + Dengung)",
+        rule: "Nun Sukun atau Tanwin bertemu huruf ي ن م و (Yanmu). Dileburkan ke huruf berikutnya disertai dengung 2 harakat.",
+        arabic: "مَنْ يَقُولُ • هُدًى وَرَحْمَةٌ",
+        latin: "May-yaquulu • Hudaw-warahmah",
+        tip: "Tahan dengung di pangkal hidung (khaisyum) selama 2 ketukan sebelum melepas huruf."
+      },
+      {
+        category: "Nun Sukun & Tanwin",
+        title: "3. Idgham Bilaghunnah (Melebur Tanpa Dengung)",
+        rule: "Nun Sukun atau Tanwin bertemu huruf ل atau ر. Suara Nun hilang dan langsung masuk ke Lam/Ra tanpa dengung.",
+        arabic: "مِنْ رَبِّهِمْ • هُدًى لِلْمُتَّقِينَ",
+        latin: "Mir-rabbihim • Hudal-lilmuttaqiin",
+        tip: "Jangan memanjangkan atau mendengungkan suara saat berpindah ke huruf Lam atau Ra."
+      },
+      {
+        category: "Nun Sukun & Tanwin",
+        title: "4. Iqlab (Membalik Menjadi Mim)",
+        rule: "Nun Sukun atau Tanwin bertemu huruf ب (Ba). Bunyi Nun berubah menjadi Mim ringan disertai dengung 2 harakat.",
+        arabic: "مِنْ بَعْدِ • سَمِيعٌ بَصِيرٌ",
+        latin: "Mim-ba'di • Samii'um-bashiir",
+        tip: "Rapatkan kedua bibir secara lembut (tidak ditekan keras) saat mengucapkan bunyi Mim."
+      },
+      {
+        category: "Nun Sukun & Tanwin",
+        title: "5. Ikhfa' Haqiqi (Samar + Dengung)",
+        rule: "Nun Sukun atau Tanwin bertemu 15 huruf sisa (ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك). Dibaca samar menuju makhraj huruf berikutnya.",
+        arabic: "مِنْ شَرِّ • أَنْزَلْنَا",
+        latin: "Min-syarri • Anzalnaa",
+        tip: "Lidah sudah bersiap pada posisi huruf setelahnya sambil mendengungkan suara 2 harakat."
+      },
+      {
+        category: "Mim Sukun & Ghunnah",
+        title: "6. Ikhfa' Syafawi & Idgham Mimi",
+        rule: "Mim Sukun (مْ) bertemu ب dibaca samar di bibir (Ikhfa' Syafawi). Mim Sukun bertemu م dilebur dengan dengung kuat (Idgham Mimi).",
+        arabic: "تَرْمِيهِمْ بِحِجَارَةٍ • لَهُمْ مَا يَشَاءُونَ",
+        latin: "Tarmiihim-bihijaarah • Lahum-maa yasyaa'uun",
+        tip: "Semua hukum Mim Sukun berpusat pada ketepatan pertemuan dua bibir (Syafatain)."
+      },
+      {
+        category: "Mim Sukun & Ghunnah",
+        title: "7. Ghunnah Musyaddadah (Nun & Mim Tasydid)",
+        rule: "Setiap huruf Nun Bertasydid (نّ) dan Mim Bertasydid (مّ) wajib dibaca mendengung sempurna selama 2–3 harakat.",
+        arabic: "إِنَّ الَّذِينَ • عَمَّ يَتَسَاءَلُونَ",
+        latin: "Innal-ladziina • 'Amma yatasaa'aluun",
+        tip: "Kesalahan umum siswa adalah terburu-buru melewati huruf bertasydid tanpa menahan dengung."
+      },
+      {
+        category: "Qalqalah & Mad",
+        title: "8. Qalqalah Sughra & Kubra",
+        rule: "Memantulkan bunyi huruf ق ط ب ج د (Quthbu Jadin) ketika sukun di tengah kata (Sughra) atau waqaf di akhir ayat (Kubra).",
+        arabic: "يَدْخُلُونَ • قُلْ هُوَ اللَّهُ أَحَدٌ",
+        latin: "Yad-khuluuna • Qul huwallaahu ahad(e)",
+        tip: "Pantulan Qalqalah tidak boleh berubah menjadi bunyi vokal 'e' pepet yang berlebihan."
+      },
+      {
+        category: "Qalqalah & Mad",
+        title: "9. Mad Thabi'i & Mad Wajib/Jaiz",
+        rule: "Mad Thabi'i (Alif setelah Fathah, Ya sukun setelah Kasrah, Wau sukun setelah Dhammah) dibaca 2 harakat. Jika bertemu Hamzah dibaca 4–5 harakat.",
+        arabic: "قَالَ • جَاءَ نَصْرُ اللَّهِ • إِنَّا أَعْطَيْنَاكَ",
+        latin: "Qaala (2) • Jaa'a (4-5) • Innaa a'thainaaka (4-5)",
+        tip: "Gunakan ketukan jari yang stabil agar panjang mad konsisten dari awal hingga akhir surah."
+      },
+      {
+        category: "Makharijul Huruf",
+        title: "10. Perbedaan Huruf Tebal (Isti'la) & Tipis",
+        rule: "Huruf Isti'la (خ ص ض غ ط ق ظ) dibaca tebal dengan mengangkat pangkal lidah. Bedakan dengan huruf tipis seperti س/ص, ت/ط, د/ض, ذ/ظ.",
+        arabic: "عَسَىٰ — عَصَىٰ • قُلْ — كُلْ",
+        latin: "'Asaa (tipis) — 'Ashaa (tebal) • Qul — Kul",
+        tip: "Latih pengucapan huruf dengan cermin agar posisi rahang dan bibir tidak memonyong berlebihan."
+      }
+    ];
+
+    /**
+     * Kunci LocalStorage
+     */
+    const STORAGE_KEYS = {
+      SETTINGS: 'lt_school_settings_v2',
+      STUDENTS: 'lt_students_v2',
+      RECORDS: 'lt_records_v2'
+    };
+
+    /**
+     * Default Pengaturan Sekolah
+     */
+    const DEFAULT_SETTINGS = {
+      schoolName: "SMP Darma Bakti Kota Bogor",
+      schoolAddress: "Jl. Raya Pendidikan No. 45, Kota Bogor, Jawa Barat",
+      academicYear: "2026/2027 - Semester Ganjil",
+      city: "Kota Bogor",
+      teacherName: "Ustadz Ahmad Fauzi, S.Pd.I",
+      principalName: "H. Ridwan Hidayat, M.Pd",
+      logoDataUrl: null // null = render default SVG emblem
+    };
+
+    /**
+     * Data Awal Realistis (Dummy) agar aplikasi langsung hidup
+     */
+    function getInitialDummyStudents() {
+      return [
+        {
+          id: "stu-1",
+          name: "Muhammad Fatih Al-Ghazali",
+          nis: "20260701",
+          className: "7A",
+          halaqah: "Halaqah Abu Bakar",
+          parentWa: "6281234567801",
+          program: "Tahfidz",
+          target: "Hafal Juz 30 & Juz 29",
+          completedIqra: [1, 2, 3, 4, 5, 6],
+          completedJuz: [30]
+        },
+        {
+          id: "stu-2",
+          name: "Aisyah Humaira Putri",
+          nis: "20260702",
+          className: "7A",
+          halaqah: "Halaqah Khadijah",
+          parentWa: "6281234567802",
+          program: "Tahfidz",
+          target: "Hafal Juz 30 & Juz 1",
+          completedIqra: [1, 2, 3, 4, 5, 6],
+          completedJuz: [30, 1]
+        },
+        {
+          id: "stu-3",
+          name: "Rizky Pratama Wijaya",
+          nis: "20260703",
+          className: "7B",
+          halaqah: "Halaqah Umar bin Khattab",
+          parentWa: "6281234567803",
+          program: "Iqra",
+          target: "Khatam Iqra Jilid 1 - 6",
+          completedIqra: [1, 2, 3, 4],
+          completedJuz: []
+        },
+        {
+          id: "stu-4",
+          name: "Zahra Nabila Syakira",
+          nis: "20260801",
+          className: "8A",
+          halaqah: "Halaqah Aisyah",
+          parentWa: "6281234567804",
+          program: "Tahfidz",
+          target: "Hafal 3 Juz (Juz 30, 29, 28)",
+          completedIqra: [1, 2, 3, 4, 5, 6],
+          completedJuz: [30, 29]
+        },
+        {
+          id: "stu-5",
+          name: "Dimas Arya Saputra",
+          nis: "20260802",
+          className: "8B",
+          halaqah: "Halaqah Utsman bin Affan",
+          parentWa: "6281234567805",
+          program: "Iqra",
+          target: "Khatam Iqra 6 & Mulai Juz 30",
+          completedIqra: [1, 2, 3, 4, 5],
+          completedJuz: []
+        }
+      ];
+    }
+
+    function getInitialDummyRecords() {
+      const today = new Date().toISOString().split('T')[0];
+      const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+      const twoDaysAgo = new Date(Date.now() - 172800000).toISOString().split('T')[0];
+
+      return [
+        {
+          id: "rec-101",
+          studentId: "stu-2",
+          date: today,
+          type: "Ziyadah",
+          category: "Quran",
+          juz: 1,
+          surah: "2. Al-Baqarah",
+          ayatStart: 1,
+          ayatEnd: 16,
+          iqraJilid: null,
+          iqraPage: "",
+          fluencyScore: 95,
+          tajwidScore: 92,
+          predicate: "Mumtaz (Istimewa / A)",
+          notes: "Bacaan sangat lancar, dengung Idgham Bighunnah dan panjang Mad sudah sangat tepat.",
+          parentSigned: true
+        },
+        {
+          id: "rec-102",
+          studentId: "stu-1",
+          date: today,
+          type: "Muroja'ah",
+          category: "Quran",
+          juz: 30,
+          surah: "78. An-Naba'",
+          ayatStart: 1,
+          ayatEnd: 40,
+          iqraJilid: null,
+          iqraPage: "",
+          fluencyScore: 90,
+          tajwidScore: 88,
+          predicate: "Mumtaz (Istimewa / A)",
+          notes: "Muroja'ah penuh 1 surah lancar. Pertahankan ketukan Mad 'Aridh Lissukun di akhir ayat.",
+          parentSigned: true
+        },
+        {
+          id: "rec-103",
+          studentId: "stu-3",
+          date: yesterday,
+          type: "Tahsin",
+          category: "Iqra",
+          juz: null,
+          surah: "",
+          ayatStart: null,
+          ayatEnd: null,
+          iqraJilid: 5,
+          iqraPage: "Hal. 14 - 18",
+          fluencyScore: 82,
+          tajwidScore: 80,
+          predicate: "Jayyid Jiddan (Sangat Baik / B+)",
+          notes: "Sudah mengenal tanda tasydid dan tanwin. Mohon diulang di rumah cara membedakan huruf Sin dan Shad.",
+          parentSigned: false
+        },
+        {
+          id: "rec-104",
+          studentId: "stu-4",
+          date: yesterday,
+          type: "Ziyadah",
+          category: "Quran",
+          juz: 28,
+          surah: "58. Al-Mujadilah",
+          ayatStart: 1,
+          ayatEnd: 7,
+          iqraJilid: null,
+          iqraPage: "",
+          fluencyScore: 91,
+          tajwidScore: 89,
+          predicate: "Mumtaz (Istimewa / A)",
+          notes: "Hafalan baru kuat, perhatikan hukum Ikhfa' Haqiqi pada ayat ke-4.",
+          parentSigned: true
+        },
+        {
+          id: "rec-105",
+          studentId: "stu-5",
+          date: twoDaysAgo,
+          type: "Bimbingan Tajwid",
+          category: "Iqra",
+          juz: null,
+          iqraJilid: 6,
+          iqraPage: "Hal. 5 - 9",
+          fluencyScore: 78,
+          tajwidScore: 76,
+          predicate: "Jayyid (Baik / B)",
+          notes: "Latihan waqaf di akhir kalimat dan memantulkan huruf Qalqalah (Ba, Jim, Dal).",
+          parentSigned: false
+        }
+      ];
+    }
+
+    /**
+     * State Global Aplikasi
+     */
+    let appState = {
+      settings: { ...DEFAULT_SETTINGS },
+      students: [],
+      records: [],
+      activeTab: 'dashboard',
+      activeTajwidCat: 'Semua'
+    };
+
+    /**
+     * Inisialisasi Data dari LocalStorage
+     */
+    function loadAppState() {
+      try {
+        const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        if (savedSettings) {
+          appState.settings = { ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) };
+        }
+
+        const savedStudents = localStorage.getItem(STORAGE_KEYS.STUDENTS);
+        const savedRecords = localStorage.getItem(STORAGE_KEYS.RECORDS);
+
+        if (savedStudents !== null) {
+          appState.students = JSON.parse(savedStudents);
+        } else {
+          appState.students = getInitialDummyStudents();
+          saveStudents();
+        }
+
+        if (savedRecords !== null) {
+          appState.records = JSON.parse(savedRecords);
+        } else {
+          appState.records = getInitialDummyRecords();
+          saveRecords();
+        }
+      } catch (err) {
+        console.error("Gagal memuat LocalStorage:", err);
+        appState.students = getInitialDummyStudents();
+        appState.records = getInitialDummyRecords();
+      }
+    }
+
+    function saveSettings() {
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings));
+    }
+
+    function saveStudents() {
+      localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(appState.students));
+    }
+
+    function saveRecords() {
+      localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(appState.records));
+    }
+
+    /**
+     * Helper UI: Toast Notification & Custom Confirm Modal
+     */
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-800 text-white border-emerald-600',
+        error: 'bg-rose-700 text-white border-rose-500',
+        info: 'bg-slate-800 text-white border-slate-600'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-300',
+        error: 'fa-circle-exclamation text-rose-300',
+        info: 'fa-circle-info text-sky-300'
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border text-xs sm:text-sm font-semibold transition-all duration-300 transform translate-y-0 ${styles[type] || styles.success}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success} text-base"></i><span class="flex-1">${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function openConfirmModal({ title, message, okText = 'Ya, Lanjutkan', isDanger = false, onConfirm }) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+
+      const okBtn = document.getElementById('confirm-ok-btn');
+      const iconWrap = document.getElementById('confirm-icon-wrap');
+
+      okBtn.textContent = okText;
+      if (isDanger) {
+        okBtn.className = 'px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition shadow-sm';
+        iconWrap.className = 'w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 text-lg';
+      } else {
+        okBtn.className = 'px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-sm';
+        iconWrap.className = 'w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 text-lg';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      document.getElementById('confirm-cancel-btn').onclick = cleanup;
+      okBtn.onclick = () => {
+        cleanup();
+        if (typeof onConfirm === 'function') onConfirm();
+      };
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * Render Logo Sekolah (Custom Image atau Ikon SVG Islami Bawaan)
+     */
+    function getSchoolLogoHTML(sizeClass = "w-8 h-8") {
+      if (appState.settings.logoDataUrl) {
+        return `<img src="${appState.settings.logoDataUrl}" alt="Logo Sekolah" class="w-full h-full object-contain p-1" />`;
+      }
+      return `
+        <svg viewBox="0 0 64 64" class="${sizeClass}" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M32 4L39.5 11.5H50.5V22.5L58 30L50.5 37.5V48.5H39.5L32 56L24.5 48.5H13.5V37.5L6 30L13.5 22.5V11.5H24.5L32 4Z" fill="#059669" fill-opacity="0.14" stroke="#059669" stroke-width="2.5"/>
+          <path d="M18 23C22.5 21 27.5 22 32 25C36.5 22 41.5 21 46 23V41C41.5 39 36.5 40 32 43C27.5 40 22.5 39 18 41V23Z" fill="#059669"/>
+          <path d="M32 25V43" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="32" cy="15" r="2.8" fill="#F59E0B"/>
+        </svg>
+      `;
+    }
+
+    function applySchoolIdentityUI() {
+      const s = appState.settings;
+      document.getElementById('sidebar-school-name').textContent = s.schoolName;
+      document.getElementById('sidebar-year').textContent = s.academicYear.split('-')[0].trim();
+      document.getElementById('header-school-badge').textContent = s.schoolName;
+      document.getElementById('mobile-school-sub').textContent = `Learning Talaqqi • ${s.schoolName}`;
+      document.getElementById('hero-school-name').textContent = s.schoolName;
+      document.getElementById('hero-academic-year').textContent = s.academicYear;
+
+      document.getElementById('sidebar-logo').innerHTML = getSchoolLogoHTML("w-9 h-9");
+      document.getElementById('mobile-logo').innerHTML = getSchoolLogoHTML("w-7 h-7");
+    }
+
+    /**
+     * Navigasi Tab Utama
+     */
+    const TAB_TITLES = {
+      dashboard: "Dasbor Capaian & Target",
+      setoran: "Input Setoran & Penilaian Talaqqi",
+      siswa: "Manajemen Siswa & Rombongan Kelas",
+      tajwid: "Modul Panduan Tajwid & Tahsin",
+      ortu: "Mode Kontrol Orang Tua (Wali Murid)",
+      cetak: "Cetak Kartu Hafalan & Buku Mutaba'ah"
+    };
+
+    function switchTab(tabId) {
+      appState.activeTab = tabId;
+      document.getElementById('page-title').textContent = TAB_TITLES[tabId] || "Learning Talaqqi";
+
+      // Toggle sections
+      document.querySelectorAll('.tab-pane').forEach(sec => sec.classList.add('hidden'));
+      const targetSec = document.getElementById(`tab-${tabId}`);
+      if (targetSec) targetSec.classList.remove('hidden');
+
+      // Update Desktop Sidebar Active Style
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === tabId) {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-bold bg-emerald-600 text-white shadow-sm transition';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition';
+        }
+      });
+
+      // Update Mobile Bottom Nav Active Style
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        if (btn.dataset.nav === tabId) {
+          btn.className = 'mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-extrabold text-emerald-700 bg-emerald-50 transition';
+        } else {
+          btn.className = 'mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-semibold text-slate-500 hover:text-emerald-600 transition';
+        }
+      });
+
+      // Refresh view data on tab switch
+      if (tabId === 'dashboard') renderDashboard();
+      if (tabId === 'setoran') {
+        syncClassFilters();
+        populateRecordStudentDropdown();
+        renderRecordsTable();
+      }
+      if (tabId === 'siswa') {
+        syncClassFilters();
+        renderStudentsTable();
+      }
+      if (tabId === 'tajwid') renderTajwidModule();
+      if (tabId === 'ortu') {
+        populateParentStudentDropdown();
+        renderParentPortal();
+      }
+      if (tabId === 'cetak') {
+        populatePrintStudentDropdown();
+        renderPrintCard();
+      }
+    }
+
+    /**
+     * Modal Pengaturan Sekolah
+     */
+    function openSchoolSettingsModal() {
+      const s = appState.settings;
+      document.getElementById('set-school-name').value = s.schoolName;
+      document.getElementById('set-school-address').value = s.schoolAddress;
+      document.getElementById('set-academic-year').value = s.academicYear;
+      document.getElementById('set-school-city').value = s.city;
+      document.getElementById('set-teacher-name').value = s.teacherName;
+      document.getElementById('set-principal-name').value = s.principalName;
+      document.getElementById('settings-logo-preview').innerHTML = getSchoolLogoHTML("w-12 h-12");
+
+      const modal = document.getElementById('school-settings-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSchoolSettingsModal() {
+      const modal = document.getElementById('school-settings-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('school-logo-input').addEventListener('change', function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 600 * 1024) {
+        showToast("Ukuran gambar maksimal 600KB agar penyimpanan tetap ringan.", "error");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        appState.settings.logoDataUrl = evt.target.result;
+        document.getElementById('settings-logo-preview').innerHTML = getSchoolLogoHTML("w-12 h-12");
+        showToast("Pratinjau logo diperbarui. Klik Simpan Pengaturan.", "info");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function resetSchoolLogo() {
+      appState.settings.logoDataUrl = null;
+      document.getElementById('settings-logo-preview').innerHTML = getSchoolLogoHTML("w-12 h-12");
+      showToast("Logo dikembalikan ke ikon bawaan.", "info");
+    }
+
+    document.getElementById('school-settings-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      appState.settings.schoolName = document.getElementById('set-school-name').value.trim() || DEFAULT_SETTINGS.schoolName;
+      appState.settings.schoolAddress = document.getElementById('set-school-address').value.trim();
+      appState.settings.academicYear = document.getElementById('set-academic-year').value.trim() || DEFAULT_SETTINGS.academicYear;
+      appState.settings.city = document.getElementById('set-school-city').value.trim() || "Kota Bogor";
+      appState.settings.teacherName = document.getElementById('set-teacher-name').value.trim() || "Guru Pembimbing";
+      appState.settings.principalName = document.getElementById('set-principal-name').value.trim() || "Kepala Sekolah";
+
+      saveSettings();
+      applySchoolIdentityUI();
+      closeSchoolSettingsModal();
+      if (appState.activeTab === 'cetak') renderPrintCard();
+      showToast("Identitas sekolah berhasil disimpan!");
+    });
+
+    /**
+     * Perhitungan Progres & Predikat Siswa
+     */
+    function calculateStudentProgress(student) {
+      const iqraDone = (student.completedIqra || []).length;
+      const juzDone = (student.completedJuz || []).length;
+
+      if (student.program === 'Iqra') {
+        const pct = Math.min(100, Math.round((iqraDone / 6) * 100));
+        return {
+          percent: pct,
+          label: `${iqraDone}/6 Jilid Iqra`,
+          sublabel: juzDone > 0 ? `+ ${juzDone} Juz Hafalan` : 'Fokus Tahsin Iqra'
+        };
+      } else {
+        // Jika target spesifik menyebut Juz 30 saja, tetap tampilkan rasio 30 Juz namun beri info jelas
+        const pct = Math.min(100, Math.round((juzDone / 30) * 100));
+        return {
+          percent: pct,
+          label: `${juzDone}/30 Juz Al-Qur'an`,
+          sublabel: iqraDone === 6 ? 'Lulus Iqra 1–6' : `Iqra ${iqraDone}/6`
+        };
+      }
+    }
+
+    function getPredicateFromAverage(avg) {
+      if (avg >= 90) return { label: "Mumtaz (Istimewa / A)", short: "Mumtaz", badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200" };
+      if (avg >= 80) return { label: "Jayyid Jiddan (Sangat Baik / B+)", short: "Jayyid Jiddan", badgeClass: "bg-teal-100 text-teal-800 border-teal-200" };
+      if (avg >= 70) return { label: "Jayyid (Baik / B)", short: "Jayyid", badgeClass: "bg-sky-100 text-sky-800 border-sky-200" };
+      if (avg >= 60) return { label: "Maqbul (Cukup / C)", short: "Maqbul", badgeClass: "bg-amber-100 text-amber-800 border-amber-200" };
+      return { label: "Perlu Mengulang (D)", short: "Mengulang", badgeClass: "bg-rose-100 text-rose-800 border-rose-200" };
+    }
+
+    /**
+     * Sinkronisasi Daftar Kelas Dinamis di Semua Dropdown
+     */
+    function getUniqueClasses() {
+      const classes = [...new Set(appState.students.map(s => s.className.trim()).filter(Boolean))];
+      return classes.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    }
+
+    function syncClassFilters() {
+      const classes = getUniqueClasses();
+      const filterIds = ['dashboard-class-filter', 'rec-filter-class', 'student-filter-class'];
+
+      filterIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const currentVal = el.value;
+        el.innerHTML = `<option value="ALL">Semua Kelas (${classes.length})</option>` +
+          classes.map(c => `<option value="${escapeHtml(c)}">Kelas ${escapeHtml(c)}</option>`).join('');
+        if (classes.includes(currentVal)) el.value = currentVal;
+      });
+
+      const datalist = document.getElementById('class-suggestions');
+      if (datalist) {
+        datalist.innerHTML = classes.map(c => `<option value="${escapeHtml(c)}">`).join('');
+      }
+    }
+
+    /**
+     * RENDER TAB 1: DASBOR CAPAIAN & TARGET
+     */
+    function renderDashboard() {
+      syncClassFilters();
+      const students = appState.students;
+      const records = appState.records;
+      const classes = getUniqueClasses();
+
+      // 1. Statistik Ringkas
+      document.getElementById('stat-total-students').textContent = students.length;
+      document.getElementById('stat-total-classes').textContent = `${classes.length} Rombongan Kelas`;
+
+      const now = new Date();
+      const currentMonthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const monthRecords = records.filter(r => r.date && r.date.startsWith(currentMonthPrefix));
+      document.getElementById('stat-month-records').textContent = monthRecords.length;
+      document.getElementById('stat-total-records').textContent = `Total ${records.length} riwayat tercatat`;
+
+      // Rata-rata Predikat Mumtaz & Jayyid Jiddan
+      if (records.length > 0) {
+        const goodCount = records.filter(r => ((Number(r.fluencyScore) + Number(r.tajwidScore)) / 2) >= 80).length;
+        const rate = Math.round((goodCount / records.length) * 100);
+        document.getElementById('stat-mumtaz-rate').textContent = `${rate}%`;
+      } else {
+        document.getElementById('stat-mumtaz-rate').textContent = "0%";
+      }
+
+      // Siswa Khatam Iqra (6 jilid) atau Hafal minimal Juz 30
+      const graduatedCount = students.filter(s => (s.completedIqra || []).length >= 6 || (s.completedJuz || []).includes(30)).length;
+      document.getElementById('stat-graduated').textContent = graduatedCount;
+
+      // 2. Grafik Progress per Rombongan Kelas
+      const classListEl = document.getElementById('class-progress-list');
+      if (classes.length === 0) {
+        classListEl.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">Belum ada data rombongan kelas.</p>`;
+      } else {
+        classListEl.innerHTML = classes.map(cls => {
+          const clsStudents = students.filter(s => s.className === cls);
+          const avgPct = clsStudents.length
+            ? Math.round(clsStudents.reduce((acc, st) => acc + calculateStudentProgress(st).percent, 0) / clsStudents.length)
+            : 0;
+          const totalJuzCls = clsStudents.reduce((acc, st) => acc + (st.completedJuz || []).length, 0);
+
+          return `
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800">Kelas ${escapeHtml(cls)}</span>
+                  <span class="text-slate-600 font-medium">${clsStudents.length} Siswa • ${totalJuzCls} Juz Tuntas</span>
+                </div>
+                <span class="text-emerald-700 font-extrabold">${avgPct}%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-500" style="width: ${avgPct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 3. Leaderboard Santri Terbaik
+      const leaderboardEl = document.getElementById('leaderboard-list');
+      if (students.length === 0) {
+        leaderboardEl.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">Belum ada data siswa.</p>`;
+      } else {
+        const ranked = [...students].map(st => {
+          const stRecords = records.filter(r => r.studentId === st.id);
+          const avgScore = stRecords.length
+            ? Math.round(stRecords.reduce((a, r) => a + (Number(r.fluencyScore) + Number(r.tajwidScore)) / 2, 0) / stRecords.length)
+            : 0;
+          const points = ((st.completedJuz || []).length * 100) + ((st.completedIqra || []).length * 15) + avgScore;
+          return { ...st, avgScore, points };
+        }).sort((a, b) => b.points - a.points).slice(0, 5);
+
+        leaderboardEl.innerHTML = ranked.map((st, idx) => {
+          const medalColors = [
+            'bg-amber-400 text-amber-950',
+            'bg-slate-300 text-slate-800',
+            'bg-amber-600 text-white',
+            'bg-emerald-100 text-emerald-800',
+            'bg-emerald-100 text-emerald-800'
+          ];
+          const prog = calculateStudentProgress(st);
+          return `
+            <div class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-100 transition">
+              <div class="w-8 h-8 rounded-xl ${medalColors[idx]} font-extrabold text-xs flex items-center justify-center shrink-0 shadow-sm">
+                #${idx + 1}
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(st.name)}</p>
+                <p class="text-[11px] text-slate-500 truncate">Kelas ${escapeHtml(st.className)} • ${prog.label}</p>
+              </div>
+              <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200/70">
+                ${st.avgScore ? st.avgScore + ' pt' : 'Aktif'}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 4. Monitoring Progres Individu
+      const selectedClass = document.getElementById('dashboard-class-filter').value;
+      const filteredStudents = selectedClass === 'ALL'
+        ? students
+        : students.filter(s => s.className === selectedClass);
+
+      const indListEl = document.getElementById('individual-progress-list');
+      if (filteredStudents.length === 0) {
+        indListEl.innerHTML = `<p class="text-sm text-slate-400 text-center py-8">Tidak ada siswa pada filter kelas ini.</p>`;
+      } else {
+        indListEl.innerHTML = filteredStudents.map(st => {
+          const prog = calculateStudentProgress(st);
+          return `
+            <div class="p-3.5 rounded-xl border border-slate-200/80 hover:border-emerald-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">${escapeHtml(st.className)}</span>
+                  <h5 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(st.name)}</h5>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">Target: <span class="font-semibold text-slate-700">${escapeHtml(st.target)}</span></p>
+                <div class="mt-2 flex items-center gap-3">
+                  <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-emerald-500 rounded-full" style="width: ${prog.percent}%"></div>
+                  </div>
+                  <span class="text-xs font-bold text-emerald-700 shrink-0">${prog.label}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="openChecklistModal('${st.id}')" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-list-check"></i> Checklist Juz/Iqra
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 5. Setoran Terbaru
+      const recentEl = document.getElementById('recent-records-list');
+      const sortedRecords = [...records].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+      if (sortedRecords.length === 0) {
+        recentEl.innerHTML = `<p class="text-sm text-slate-400 text-center py-8">Belum ada catatan setoran.</p>`;
+      } else {
+        recentEl.innerHTML = sortedRecords.map(rec => {
+          const st = students.find(s => s.id === rec.studentId);
+          const avg = Math.round((Number(rec.fluencyScore) + Number(rec.tajwidScore)) / 2);
+          const pred = getPredicateFromAverage(avg);
+          const materText = rec.category === 'Iqra'
+            ? `Iqra Jilid ${rec.iqraJilid} (${rec.iqraPage || '-'})`
+            : `Juz ${rec.juz} • ${rec.surah} (${rec.ayatStart}-${rec.ayatEnd})`;
+
+          return `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-slate-900 truncate">${st ? escapeHtml(st.name) : 'Siswa Terhapus'}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${pred.badgeClass}">${pred.short}</span>
+              </div>
+              <p class="text-xs text-emerald-700 font-semibold">${escapeHtml(rec.type)}: ${escapeHtml(materText)}</p>
+              <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <span>${escapeHtml(rec.date)}</span>
+                <span>${rec.parentSigned ? '<i class="fa-solid fa-check-double text-emerald-600"></i> Diparaf Ortu' : 'Belum diparaf'}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    /**
+     * MODAL CHECKLIST KETUNTASAN IQRA 1-6 & JUZ 1-30
+     */
+    let activeChecklistStudentId = null;
+
+    function openChecklistModal(studentId) {
+      activeChecklistStudentId = studentId;
+      renderChecklistModalContent();
+      const modal = document.getElementById('checklist-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeChecklistModal() {
+      const modal = document.getElementById('checklist-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      renderDashboard();
+      if (appState.activeTab === 'siswa') renderStudentsTable();
+    }
+
+    function renderChecklistModalContent() {
+      const st = appState.students.find(s => s.id === activeChecklistStudentId);
+      if (!st) return;
+
+      document.getElementById('checklist-student-name').textContent = st.name;
+      document.getElementById('checklist-student-meta').textContent = `Kelas ${st.className} • Program ${st.program} • Target: ${st.target}`;
+
+      const completedIqra = st.completedIqra || [];
+      const completedJuz = st.completedJuz || [];
+
+      document.getElementById('checklist-iqra-badge').textContent = `${completedIqra.length}/6 Tuntas`;
+      document.getElementById('checklist-juz-badge').textContent = `${completedJuz.length}/30 Juz`;
+
+      // Render Iqra 1 - 6 buttons
+      const iqraGrid = document.getElementById('checklist-iqra-grid');
+      iqraGrid.innerHTML = [1, 2, 3, 4, 5, 6].map(num => {
+        const isDone = completedIqra.includes(num);
+        return `
+          <button type="button" onclick="toggleStudentIqra(${num})"
+            class="py-2.5 px-2 rounded-xl border text-xs font-extrabold transition flex flex-col items-center justify-center gap-1 ${
+              isDone
+                ? 'bg-amber-500 text-white border-amber-600 shadow-sm'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-amber-400'
+            }">
+            <span>Iqra ${num}</span>
+            <i class="fa-solid ${isDone ? 'fa-circle-check' : 'fa-circle text-slate-200'}"></i>
+          </button>
+        `;
+      }).join('');
+
+      // Render Juz 1 - 30 buttons
+      const juzGrid = document.getElementById('checklist-juz-grid');
+      let juzHtml = '';
+      for (let j = 1; j <= 30; j++) {
+        const isDone = completedJuz.includes(j);
+        juzHtml += `
+          <button type="button" onclick="toggleStudentJuz(${j})"
+            class="py-2 px-1 rounded-xl border text-xs font-extrabold transition flex flex-col items-center justify-center ${
+              isDone
+                ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-400'
+            }">
+            <span>${j}</span>
+            <span class="text-[9px] font-semibold opacity-80">${isDone ? 'Tuntas' : 'Juz'}</span>
+          </button>
+        `;
+      }
+      juzGrid.innerHTML = juzHtml;
+    }
+
+    function toggleStudentIqra(jilid) {
+      const st = appState.students.find(s => s.id === activeChecklistStudentId);
+      if (!st) return;
+      st.completedIqra = st.completedIqra || [];
+      if (st.completedIqra.includes(jilid)) {
+        st.completedIqra = st.completedIqra.filter(x => x !== jilid);
+      } else {
+        st.completedIqra.push(jilid);
+        st.completedIqra.sort((a, b) => a - b);
+      }
+      saveStudents();
+      renderChecklistModalContent();
+    }
+
+    function toggleStudentJuz(juz) {
+      const st = appState.students.find(s => s.id === activeChecklistStudentId);
+      if (!st) return;
+      st.completedJuz = st.completedJuz || [];
+      if (st.completedJuz.includes(juz)) {
+        st.completedJuz = st.completedJuz.filter(x => x !== juz);
+      } else {
+        st.completedJuz.push(juz);
+        st.completedJuz.sort((a, b) => a - b);
+      }
+      saveStudents();
+      renderChecklistModalContent();
+    }
+
+    /**
+     * TAB 2: SETORAN HAFALAN, MUROJA'AH, TAHSIN & TAJWID
+     */
+    function initSetoranFormOptions() {
+      // Populate Juz 1 - 30 (default pilih Juz 30 karena paling sering digunakan)
+      const juzSelect = document.getElementById('rec-juz');
+      let juzOpts = '';
+      for (let i = 1; i <= 30; i++) {
+        juzOpts += `<option value="${i}" ${i === 30 ? 'selected' : ''}>Juz ${i}</option>`;
+      }
+      juzSelect.innerHTML = juzOpts;
+
+      // Populate 114 Surah
+      const surahSelect = document.getElementById('rec-surah');
+      surahSelect.innerHTML = SURAH_LIST.map((s, idx) =>
+        `<option value="${escapeHtml(s)}" ${idx === 77 ? 'selected' : ''}>${escapeHtml(s)}</option>`
+      ).join('');
+
+      // Set default tanggal hari ini
+      document.getElementById('rec-date').value = new Date().toISOString().split('T')[0];
+      updateAutoPredicate();
+    }
+
+    function populateRecordStudentDropdown() {
+      const cls = document.getElementById('rec-filter-class').value;
+      const select = document.getElementById('rec-student-id');
+      const filtered = cls === 'ALL'
+        ? appState.students
+        : appState.students.filter(s => s.className === cls);
+
+      if (filtered.length === 0) {
+        select.innerHTML = `<option value="">-- Tidak ada siswa di kelas ini --</option>`;
+        return;
+      }
+      select.innerHTML = filtered.map(s =>
+        `<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(s.className)})</option>`
+      ).join('');
+    }
+
+    function setMaterialCategory(cat) {
+      document.getElementById('rec-category').value = cat;
+      const quranFields = document.getElementById('material-quran-fields');
+      const iqraFields = document.getElementById('material-iqra-fields');
+      const btnQuran = document.getElementById('btn-mode-quran');
+      const btnIqra = document.getElementById('btn-mode-iqra');
+
+      if (cat === 'Quran') {
+        quranFields.classList.remove('hidden');
+        iqraFields.classList.add('hidden');
+        iqraFields.classList.remove('grid');
+        btnQuran.className = 'px-3 py-1 rounded-md text-xs font-bold bg-emerald-600 text-white shadow-sm transition';
+        btnIqra.className = 'px-3 py-1 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      } else {
+        quranFields.classList.add('hidden');
+        iqraFields.classList.remove('hidden');
+        iqraFields.classList.add('grid');
+        btnIqra.className = 'px-3 py-1 rounded-md text-xs font-bold bg-amber-500 text-white shadow-sm transition';
+        btnQuran.className = 'px-3 py-1 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      }
+    }
+
+    function updateAutoPredicate() {
+      const f = Number(document.getElementById('rec-score-fluency').value) || 0;
+      const t = Number(document.getElementById('rec-score-tajwid').value) || 0;
+      const avg = Math.round((f + t) / 2);
+      const pred = getPredicateFromAverage(avg);
+
+      document.getElementById('rec-avg-score').textContent = avg;
+      document.getElementById('rec-predicate-label').textContent = pred.label;
+    }
+
+    document.getElementById('record-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const studentId = document.getElementById('rec-student-id').value;
+      if (!studentId) {
+        showToast("Silakan pilih nama siswa terlebih dahulu.", "error");
+        return;
+      }
+
+      const category = document.getElementById('rec-category').value;
+      const fluencyScore = Math.min(100, Math.max(0, Number(document.getElementById('rec-score-fluency').value)));
+      const tajwidScore = Math.min(100, Math.max(0, Number(document.getElementById('rec-score-tajwid').value)));
+      const avg = Math.round((fluencyScore + tajwidScore) / 2);
+      const pred = getPredicateFromAverage(avg);
+
+      const juzVal = Number(document.getElementById('rec-juz').value);
+      const iqraJilidVal = Number(document.getElementById('rec-iqra-jilid').value);
+      const markComplete = document.getElementById('rec-mark-complete').checked;
+
+      const newRecord = {
+        id: 'rec-' + Date.now(),
+        studentId,
+        date: document.getElementById('rec-date').value,
+        type: document.getElementById('rec-type').value,
+        category,
+        juz: category === 'Quran' ? juzVal : null,
+        surah: category === 'Quran' ? document.getElementById('rec-surah').value : '',
+        ayatStart: category === 'Quran' ? Number(document.getElementById('rec-ayat-start').value) : null,
+        ayatEnd: category === 'Quran' ? Number(document.getElementById('rec-ayat-end').value) : null,
+        iqraJilid: category === 'Iqra' ? iqraJilidVal : null,
+        iqraPage: category === 'Iqra' ? document.getElementById('rec-iqra-page').value.trim() : '',
+        fluencyScore,
+        tajwidScore,
+        predicate: pred.label,
+        notes: document.getElementById('rec-notes').value.trim(),
+        parentSigned: document.getElementById('rec-parent-signed').checked
+      };
+
+      appState.records.unshift(newRecord);
+      saveRecords();
+
+      // Jika dicentang tuntas, otomatis perbarui checklist Juz / Iqra siswa
+      if (markComplete) {
+        const st = appState.students.find(s => s.id === studentId);
+        if (st) {
+          if (category === 'Quran') {
+            st.completedJuz = st.completedJuz || [];
+            if (!st.completedJuz.includes(juzVal)) {
+              st.completedJuz.push(juzVal);
+              st.completedJuz.sort((a, b) => a - b);
+            }
+          } else {
+            st.completedIqra = st.completedIqra || [];
+            if (!st.completedIqra.includes(iqraJilidVal)) {
+              st.completedIqra.push(iqraJilidVal);
+              st.completedIqra.sort((a, b) => a - b);
+            }
+          }
+          saveStudents();
+        }
+      }
+
+      // Reset sebagian field
+      document.getElementById('rec-notes').value = '';
+      document.getElementById('rec-mark-complete').checked = false;
+      renderRecordsTable();
+      showToast("Catatan setoran & penilaian berhasil disimpan!");
+    });
+
+    function renderRecordsTable() {
+      const search = (document.getElementById('history-search').value || '').toLowerCase();
+      const filterType = document.getElementById('history-filter-type').value;
+      const container = document.getElementById('records-list-container');
+
+      const filtered = appState.records.filter(rec => {
+        const st = appState.students.find(s => s.id === rec.studentId);
+        const stName = st ? st.name.toLowerCase() : '';
+        const stClass = st ? st.className.toLowerCase() : '';
+        const surah = (rec.surah || '').toLowerCase();
+        const matchSearch = stName.includes(search) || stClass.includes(search) || surah.includes(search);
+        const matchType = filterType === 'ALL' || rec.type === filterType;
+        return matchSearch && matchType;
+      }).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-slate-400">
+            <i class="fa-solid fa-folder-open text-3xl mb-2"></i>
+            <p class="text-sm font-semibold">Belum ada riwayat setoran yang sesuai filter.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(rec => {
+        const st = appState.students.find(s => s.id === rec.studentId);
+        const avg = Math.round((Number(rec.fluencyScore) + Number(rec.tajwidScore)) / 2);
+        const pred = getPredicateFromAverage(avg);
+        const materText = rec.category === 'Iqra'
+          ? `Iqra Jilid ${rec.iqraJilid} ${rec.iqraPage ? '• ' + rec.iqraPage : ''}`
+          : `Juz ${rec.juz} • ${rec.surah} (Ayat ${rec.ayatStart}–${rec.ayatEnd})`;
+
+        const typeBadgeColors = {
+          "Ziyadah": "bg-emerald-100 text-emerald-800",
+          "Muroja'ah": "bg-teal-100 text-teal-800",
+          "Tahsin": "bg-amber-100 text-amber-800",
+          "Bimbingan Tajwid": "bg-indigo-100 text-indigo-800"
+        };
+
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200/80 hover:border-emerald-300 bg-white transition space-y-2.5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-extrabold text-slate-900">${st ? escapeHtml(st.name) : 'Siswa Tidak Ditemukan'}</span>
+                  ${st ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold">Kelas ${escapeHtml(st.className)}</span>` : ''}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${typeBadgeColors[rec.type] || 'bg-slate-100 text-slate-700'}">${escapeHtml(rec.type)}</span>
+                </div>
+                <p class="text-xs sm:text-sm font-bold text-emerald-700 mt-1">${escapeHtml(materText)}</p>
+              </div>
+
+              <div class="text-right">
+                <span class="inline-block px-2.5 py-1 rounded-lg border text-xs font-extrabold ${pred.badgeClass}">
+                  ${pred.short} (${avg})
+                </span>
+                <p class="text-[11px] text-slate-400 mt-1">${escapeHtml(rec.date)}</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-xl">
+              <span>Kelancaran: <strong>${rec.fluencyScore}</strong></span>
+              <span>•</span>
+              <span>Tajwid: <strong>${rec.tajwidScore}</strong></span>
+              <span>•</span>
+              <button onclick="toggleRecordParentSign('${rec.id}')" class="font-bold inline-flex items-center gap-1 ${rec.parentSigned ? 'text-emerald-700' : 'text-amber-600 hover:underline'}">
+                <i class="fa-solid ${rec.parentSigned ? 'fa-check-double' : 'fa-clock'}"></i>
+                ${rec.parentSigned ? 'Sudah Diparaf Ortu' : 'Klik untuk Paraf Ortu'}
+              </button>
+            </div>
+
+            ${rec.notes ? `<p class="text-xs text-slate-600 italic border-l-2 border-emerald-400 pl-2.5">"${escapeHtml(rec.notes)}"</p>` : ''}
+
+            <div class="flex items-center justify-end gap-2 pt-1">
+              <button onclick="deleteRecord('${rec.id}')" class="text-xs font-semibold text-rose-600 hover:text-rose-700 px-2.5 py-1 rounded-lg hover:bg-rose-50 transition">
+                <i class="fa-solid fa-trash-can mr-1"></i> Hapus
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleRecordParentSign(recordId) {
+      const rec = appState.records.find(r => r.id === recordId);
+      if (!rec) return;
+      rec.parentSigned = !rec.parentSigned;
+      saveRecords();
+      renderRecordsTable();
+      if (appState.activeTab === 'ortu') renderParentPortal();
+      showToast(rec.parentSigned ? "Setoran ditandai sudah diparaf orang tua." : "Status paraf dibatalkan.", "info");
+    }
+
+    function deleteRecord(recordId) {
+      openConfirmModal({
+        title: "Hapus Catatan Setoran?",
+        message: "Catatan setoran dan penilaian ini akan dihapus permanen dari riwayat.",
+        okText: "Hapus Catatan",
+        isDanger: true,
+        onConfirm: () => {
+          appState.records = appState.records.filter(r => r.id !== recordId);
+          saveRecords();
+          renderRecordsTable();
+          showToast("Catatan setoran berhasil dihapus.", "info");
+        }
+      });
+    }
+
+    /**
+     * TAB 3: MANAJEMEN SISWA & ROMBONGAN KELAS
+     */
+    function openStudentModal(studentId = null) {
+      const modal = document.getElementById('student-modal');
+      const form = document.getElementById('student-form');
+      form.reset();
+      syncClassFilters();
+
+      if (studentId) {
+        const st = appState.students.find(s => s.id === studentId);
+        if (!st) return;
+        document.getElementById('student-modal-title').textContent = "Edit Data Siswa";
+        document.getElementById('student-id').value = st.id;
+        document.getElementById('student-name').value = st.name;
+        document.getElementById('student-nis').value = st.nis || '';
+        document.getElementById('student-class').value = st.className;
+        document.getElementById('student-halaqah').value = st.halaqah || '';
+        document.getElementById('student-parent-wa').value = st.parentWa || '';
+        document.getElementById('student-program').value = st.program;
+        document.getElementById('student-target').value = st.target;
+      } else {
+        document.getElementById('student-modal-title').textContent = "Tambah Data Siswa Baru";
+        document.getElementById('student-id').value = '';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeStudentModal() {
+      const modal = document.getElementById('student-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('student-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const id = document.getElementById('student-id').value;
+      const studentData = {
+        name: document.getElementById('student-name').value.trim(),
+        nis: document.getElementById('student-nis').value.trim(),
+        className: document.getElementById('student-class').value.trim().toUpperCase(),
+        halaqah: document.getElementById('student-halaqah').value.trim() || "Halaqah Umum",
+        parentWa: document.getElementById('student-parent-wa').value.trim(),
+        program: document.getElementById('student-program').value,
+        target: document.getElementById('student-target').value.trim()
+      };
+
+      if (id) {
+        const idx = appState.students.findIndex(s => s.id === id);
+        if (idx !== -1) {
+          appState.students[idx] = { ...appState.students[idx], ...studentData };
+          showToast("Data siswa berhasil diperbarui!");
+        }
+      } else {
+        appState.students.push({
+          id: 'stu-' + Date.now(),
+          ...studentData,
+          completedIqra: [],
+          completedJuz: []
+        });
+        showToast("Siswa baru berhasil ditambahkan!");
+      }
+
+      saveStudents();
+      syncClassFilters();
+      renderStudentsTable();
+      closeStudentModal();
+    });
+
+    function deleteStudent(studentId) {
+      const st = appState.students.find(s => s.id === studentId);
+      if (!st) return;
+      openConfirmModal({
+        title: `Hapus Data ${st.name}?`,
+        message: "Menghapus siswa juga akan menghapus seluruh riwayat setoran yang terkait dengan siswa ini.",
+        okText: "Hapus Siswa",
+        isDanger: true,
+        onConfirm: () => {
+          appState.students = appState.students.filter(s => s.id !== studentId);
+          appState.records = appState.records.filter(r => r.studentId !== studentId);
+          saveStudents();
+          saveRecords();
+          syncClassFilters();
+          renderStudentsTable();
+          showToast("Data siswa berhasil dihapus.", "info");
+        }
+      });
+    }
+
+    function renderStudentsTable() {
+      const search = (document.getElementById('student-search').value || '').toLowerCase();
+      const filterClass = document.getElementById('student-filter-class').value;
+      const filterProgram = document.getElementById('student-filter-program').value;
+      const tbody = document.getElementById('students-table-body');
+
+      const filtered = appState.students.filter(st => {
+        const matchSearch = st.name.toLowerCase().includes(search) ||
+          (st.nis || '').toLowerCase().includes(search) ||
+          (st.halaqah || '').toLowerCase().includes(search);
+        const matchClass = filterClass === 'ALL' || st.className === filterClass;
+        const matchProgram = filterProgram === 'ALL' || st.program === filterProgram;
+        return matchSearch && matchClass && matchProgram;
+      }).sort((a, b) => a.className.localeCompare(b.className) || a.name.localeCompare(b.name));
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-12 text-center text-slate-400">
+              <i class="fa-solid fa-users-slash text-3xl mb-2"></i>
+              <p class="text-sm font-semibold">Tidak ada data siswa yang ditemukan.</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(st => {
+        const prog = calculateStudentProgress(st);
+        const recCount = appState.records.filter(r => r.studentId === st.id).length;
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-4">
+              <p class="font-bold text-slate-900">${escapeHtml(st.name)}</p>
+              <p class="text-xs text-slate-500">NIS: ${escapeHtml(st.nis || '-')} • ${recCount}x Setoran</p>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="inline-block px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">Kelas ${escapeHtml(st.className)}</span>
+              <p class="text-xs text-slate-500 mt-1">${escapeHtml(st.halaqah || '-')}</p>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold ${st.program === 'Iqra' ? 'bg-amber-100 text-amber-800' : 'bg-teal-100 text-teal-800'}">
+                ${escapeHtml(st.program)}
+              </span>
+              <p class="text-xs font-medium text-slate-700 mt-1">${escapeHtml(st.target)}</p>
+            </td>
+            <td class="py-3.5 px-4 min-w-[170px]">
+              <div class="flex items-center justify-between text-xs font-bold mb-1">
+                <span class="text-slate-700">${prog.label}</span>
+                <span class="text-emerald-700">${prog.percent}%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full" style="width: ${prog.percent}%"></div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button onclick="openChecklistModal('${st.id}')" title="Checklist Juz 1-30 & Iqra 1-6" class="p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition">
+                  <i class="fa-solid fa-list-check"></i>
+                </button>
+                <button onclick="openStudentModal('${st.id}')" title="Edit Siswa" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+                <button onclick="deleteStudent('${st.id}')" title="Hapus Siswa" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /**
+     * FITUR EKSPOR / IMPOR JSON, CSV & RESET DATA DUMMY
+     */
+    function exportBackupJSON() {
+      const payload = {
+        app: "Learning Talaqqi",
+        exportedAt: new Date().toISOString(),
+        settings: appState.settings,
+        students: appState.students,
+        records: appState.records
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Backup_Learning_Talaqqi_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("File backup JSON berhasil diunduh!");
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.students) || !Array.isArray(parsed.records)) {
+            throw new Error("Format file tidak valid.");
+          }
+          appState.students = parsed.students;
+          appState.records = parsed.records;
+          if (parsed.settings) {
+            appState.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+            saveSettings();
+            applySchoolIdentityUI();
+          }
+          saveStudents();
+          saveRecords();
+          syncClassFilters();
+          renderStudentsTable();
+          showToast(`Berhasil mengimpor ${parsed.students.length} siswa & ${parsed.records.length} setoran!`);
+        } catch (err) {
+          showToast("Gagal mengimpor JSON: Format file tidak dikenali.", "error");
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function exportCSV() {
+      const headers = ["NIS", "Nama Siswa", "Kelas", "Halaqah", "Program", "Target", "Iqra Tuntas", "Juz Tuntas", "Total Setoran", "Rata-rata Nilai"];
+      const rows = appState.students.map(st => {
+        const stRecs = appState.records.filter(r => r.studentId === st.id);
+        const avg = stRecs.length
+          ? Math.round(stRecs.reduce((a, r) => a + (Number(r.fluencyScore) + Number(r.tajwidScore)) / 2, 0) / stRecs.length)
+          : 0;
+        return [
+          `"${st.nis || ''}"`,
+          `"${st.name}"`,
+          `"${st.className}"`,
+          `"${st.halaqah || ''}"`,
+          `"${st.program}"`,
+          `"${st.target}"`,
+          `"${(st.completedIqra || []).join(', ') || '-'}"`,
+          `"${(st.completedJuz || []).join(', ') || '-'}"`,
+          stRecs.length,
+          avg
+        ].join(",");
+      });
+
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Rekap_Capaian_Talaqqi_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Rekap capaian CSV (Excel) berhasil diunduh!");
+    }
+
+    function confirmClearDummy() {
+      openConfirmModal({
+        title: "Kosongkan Seluruh Data Siswa & Setoran?",
+        message: "Tindakan ini akan menghapus seluruh data dummy/siswa dan riwayat setoran agar Anda bisa mulai menginput data sekolah dari nol.",
+        okText: "Ya, Kosongkan Semua",
+        isDanger: true,
+        onConfirm: () => {
+          appState.students = [];
+          appState.records = [];
+          saveStudents();
+          saveRecords();
+          syncClassFilters();
+          renderStudentsTable();
+          showToast("Seluruh data siswa & setoran telah dikosongkan.", "info");
+        }
+      });
+    }
+
+    /**
+     * TAB 4: MODUL TAJWID & TAHSIN INTERAKTIF
+     */
+    function renderTajwidModule() {
+      const categories = ["Semua", ...new Set(TAJWID_MODULES.map(m => m.category))];
+      const tabsEl = document.getElementById('tajwid-category-tabs');
+
+      tabsEl.innerHTML = categories.map(cat => {
+        const active = appState.activeTajwidCat === cat;
+        return `
+          <button onclick="selectTajwidCat('${escapeHtml(cat)}')"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+              active
+                ? 'bg-emerald-600 text-white shadow-sm'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }">
+            ${escapeHtml(cat)}
+          </button>
+        `;
+      }).join('');
+
+      const list = appState.activeTajwidCat === "Semua"
+        ? TAJWID_MODULES
+        : TAJWID_MODULES.filter(m => m.category === appState.activeTajwidCat);
+
+      document.getElementById('tajwid-content-grid').innerHTML = list.map(item => `
+        <div class="p-5 rounded-2xl border border-slate-200/90 bg-slate-50/50 hover:bg-white hover:border-emerald-300 hover:shadow-md transition flex flex-col justify-between space-y-3">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-bold mb-2">
+              ${escapeHtml(item.category)}
+            </span>
+            <h4 class="text-base font-extrabold text-slate-900">${escapeHtml(item.title)}</h4>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(item.rule)}</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-emerald-950 text-white text-center space-y-1">
+            <p class="arabic-text text-2xl sm:text-3xl text-amber-300 font-bold tracking-wide">${item.arabic}</p>
+            <p class="text-xs text-emerald-200 font-medium">${escapeHtml(item.latin)}</p>
+          </div>
+
+          <div class="flex items-start gap-2 text-xs text-amber-900 bg-amber-50 border border-amber-200/80 p-3 rounded-xl">
+            <i class="fa-solid fa-lightbulb text-amber-500 mt-0.5"></i>
+            <span><strong>Tips Pembimbing:</strong> ${escapeHtml(item.tip)}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectTajwidCat(cat) {
+      appState.activeTajwidCat = cat;
+      renderTajwidModule();
+    }
+
+    /**
+     * TAB 5: MODE KONTROL ORANG TUA (PORTAL WALI MURID)
+     */
+    function populateParentStudentDropdown() {
+      const sel = document.getElementById('parent-student-select');
+      const currentVal = sel.value;
+      if (appState.students.length === 0) {
+        sel.innerHTML = `<option value="">Belum ada data siswa</option>`;
+        return;
+      }
+      sel.innerHTML = appState.students.map(s =>
+        `<option value="${s.id}">${escapeHtml(s.name)} — Kelas ${escapeHtml(s.className)}</option>`
+      ).join('');
+      if (appState.students.some(s => s.id === currentVal)) {
+        sel.value = currentVal;
+      }
+    }
+
+    function renderParentPortal() {
+      const container = document.getElementById('parent-portal-content');
+      const studentId = document.getElementById('parent-student-select').value;
+      const st = appState.students.find(s => s.id === studentId);
+
+      if (!st) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-10 text-center border border-slate-200 text-slate-400">
+            <p class="text-sm font-semibold">Silakan tambahkan data siswa terlebih dahulu untuk melihat Portal Orang Tua.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const prog = calculateStudentProgress(st);
+      const stRecords = appState.records.filter(r => r.studentId === st.id).sort((a, b) => new Date(b.date) - new Date(a.date));
+      const unsignedCount = stRecords.filter(r => !r.parentSigned).length;
+
+      container.innerHTML = `
+        <!-- Ringkasan Profil & Tombol Aksi Orang Tua -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h4 class="text-lg font-extrabold text-slate-900">${escapeHtml(st.name)}</h4>
+              <span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">Kelas ${escapeHtml(st.className)}</span>
+              <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">${escapeHtml(st.halaqah || '')}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600">Target Semester: <strong class="text-slate-900">${escapeHtml(st.target)}</strong> • Capaian Saat Ini: <strong class="text-emerald-700">${prog.label} (${prog.percent}%)</strong></p>
+            <div class="w-full max-w-md h-2.5 bg-slate-100 rounded-full overflow-hidden mt-2">
+              <div class="h-full bg-emerald-500 rounded-full" style="width: ${prog.percent}%"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            ${unsignedCount > 0 ? `
+              <button onclick="signAllParentRecords('${st.id}')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition shadow-sm flex items-center gap-2">
+                <i class="fa-solid fa-signature"></i> Paraf Semua Muroja'ah (${unsignedCount})
+              </button>
+            ` : `
+              <span class="px-3.5 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-check"></i> Semua Setoran Telah Diparaf
+              </span>
+            `}
+            <button onclick="sendWhatsAppReport('${st.id}')" class="px-4 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold transition shadow-sm flex items-center gap-2">
+              <i class="fa-brands fa-whatsapp text-base"></i> Kirim Laporan WA
+            </button>
+          </div>
+        </div>
+
+        <!-- Daftar Catatan & Bimbingan Tajwid dari Guru -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+          <h4 class="text-base font-extrabold text-slate-900 mb-1">Catatan Perkembangan & Bimbingan Tajwid</h4>
+          <p class="text-xs text-slate-500 mb-4">Klik tombol paraf untuk mengonfirmasi bahwa ananda telah mengulang (muroja'ah) bacaan di rumah.</p>
+
+          ${stRecords.length === 0 ? `
+            <p class="text-sm text-slate-400 text-center py-8">Belum ada riwayat setoran untuk siswa ini.</p>
+          ` : `
+            <div class="space-y-3">
+              ${stRecords.map(rec => {
+                const avg = Math.round((Number(rec.fluencyScore) + Number(rec.tajwidScore)) / 2);
+                const pred = getPredicateFromAverage(avg);
+                const materText = rec.category === 'Iqra'
+                  ? `Iqra Jilid ${rec.iqraJilid} (${rec.iqraPage || '-'})`
+                  : `Juz ${rec.juz} • ${rec.surah} (Ayat ${rec.ayatStart}–${rec.ayatEnd})`;
+
+                return `
+                  <div class="p-4 rounded-2xl border ${rec.parentSigned ? 'border-slate-200 bg-white' : 'border-amber-300 bg-amber-50/40'} flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1.5 flex-1">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-bold text-slate-500">${escapeHtml(rec.date)}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">${escapeHtml(rec.type)}</span>
+                        <span class="px-2.5 py-0.5 rounded-lg border text-[11px] font-extrabold ${pred.badgeClass}">${pred.label}</span>
+                      </div>
+                      <p class="text-sm font-extrabold text-slate-900">${escapeHtml(materText)}</p>
+                      <p class="text-xs text-slate-600">
+                        <strong>Catatan Guru:</strong> ${rec.notes ? escapeHtml(rec.notes) : 'Bacaan baik, teruskan muroja\'ah harian di rumah.'}
+                      </p>
+                    </div>
+
+                    <div class="shrink-0">
+                      <button onclick="toggleRecordParentSign('${rec.id}')"
+                        class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 ${
+                          rec.parentSigned
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                            : 'bg-amber-500 text-white hover:bg-amber-600 shadow-sm'
+                        }">
+                        <i class="fa-solid ${rec.parentSigned ? 'fa-check-double' : 'fa-pen-nib'}"></i>
+                        ${rec.parentSigned ? 'Sudah Diparaf Wali' : 'Konfirmasi & Paraf Rumah'}
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function signAllParentRecords(studentId) {
+      appState.records.forEach(r => {
+        if (r.studentId === studentId) r.parentSigned = true;
+      });
+      saveRecords();
+      renderParentPortal();
+      showToast("Seluruh catatan setoran berhasil diparaf orang tua!");
+    }
+
+    function sendWhatsAppReport(studentId) {
+      const st = appState.students.find(s => s.id === studentId);
+      if (!st) return;
+      const prog = calculateStudentProgress(st);
+      const stRecords = appState.records.filter(r => r.studentId === st.id).sort((a, b) => new Date(b.date) - new Date(a.date));
+      const latest = stRecords[0];
+
+      let latestText = "Belum ada setoran terbaru.";
+      if (latest) {
+        const mater = latest.category === 'Iqra'
+          ? `Iqra Jilid ${latest.iqraJilid} (${latest.iqraPage || '-'})`
+          : `Juz ${latest.juz} - ${latest.surah} (Ayat ${latest.ayatStart}-${latest.ayatEnd})`;
+        latestText = `${latest.date} | ${latest.type}: ${mater} | Predikat: ${latest.predicate}${latest.notes ? ` | Catatan: ${latest.notes}` : ''}`;
+      }
+
+      const msg = `*LAPORAN MUTABA'AH LEARNING TALAQQI*\n` +
+        `*${appState.settings.schoolName}*\n\n` +
+        `Assalamu'alaikum Wr. Wb.\n` +
+        `Berikut laporan perkembangan Talaqqi & Tahfidz ananda:\n` +
+        `• Nama: *${st.name}*\n` +
+        `• Kelas: *${st.className}*\n` +
+        `• Capaian Target: *${prog.label} (${prog.percent}%)*\n\n` +
+        `*Setoran Terakhir:*\n${latestText}\n\n` +
+        `Mohon bimbingan Bapak/Ibu untuk menyimak muroja'ah ananda di rumah. Jazakumullahu Khairan.`;
+
+      const phone = (st.parentWa || '').replace(/[^0-9]/g, '');
+      const waUrl = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank');
+    }
+
+    /**
+     * TAB 6: CETAK KARTU HAFALAN & BUKU MUTABA'AH RESMI (A4/F4)
+     */
+    function populatePrintStudentDropdown() {
+      const sel = document.getElementById('print-student-select');
+      const currentVal = sel.value;
+      if (appState.students.length === 0) {
+        sel.innerHTML = `<option value="">Belum ada data siswa</option>`;
+        return;
+      }
+      sel.innerHTML = appState.students.map(s =>
+        `<option value="${s.id}">${escapeHtml(s.name)} — Kelas ${escapeHtml(s.className)}</option>`
+      ).join('');
+      if (appState.students.some(s => s.id === currentVal)) {
+        sel.value = currentVal;
+      }
+    }
+
+    function renderPrintCard() {
+      const printArea = document.getElementById('print-area');
+      const templateType = document.getElementById('print-template-type').value;
+      const s = appState.settings;
+      const todayFormatted = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+      // Kop Sekolah Resmi
+      const kopHTML = `
+        <div class="flex items-center gap-4 pb-4 border-b-4 border-double border-slate-800">
+          <div class="w-16 h-16 flex items-center justify-center shrink-0">
+            ${getSchoolLogoHTML("w-16 h-16")}
+          </div>
+          <div class="flex-1 text-center">
+            <p class="text-xs font-bold uppercase tracking-widest text-emerald-800">KARTU KENDALI HAFALAN, TAHSIN & TAJWID (LEARNING TALAQQI)</p>
+            <h2 class="text-xl sm:text-2xl font-extrabold uppercase tracking-tight text-slate-900 mt-0.5">${escapeHtml(s.schoolName)}</h2>
+            <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(s.schoolAddress)} • ${escapeHtml(s.academicYear)}</p>
+          </div>
+          <div class="w-16 hidden sm:block"></div>
+        </div>
+      `;
+
+      // Kolom Tanda Tangan Resmi
+      const signatureHTML = `
+        <div class="print-break-inside-avoid grid grid-cols-3 gap-4 mt-8 pt-4 text-center text-xs text-slate-800">
+          <div>
+            <p>Mengetahui,</p>
+            <p class="font-bold">Orang Tua / Wali Murid</p>
+            <div class="h-16"></div>
+            <p class="font-bold underline">( ........................................ )</p>
+          </div>
+          <div>
+            <p>Menyetujui,</p>
+            <p class="font-bold">Kepala Sekolah</p>
+            <div class="h-16"></div>
+            <p class="font-bold underline">${escapeHtml(s.principalName)}</p>
+          </div>
+          <div>
+            <p>${escapeHtml(s.city)}, ${todayFormatted}</p>
+            <p class="font-bold">Guru Pembimbing / Tahfidz</p>
+            <div class="h-16"></div>
+            <p class="font-bold underline">${escapeHtml(s.teacherName)}</p>
+          </div>
+        </div>
+      `;
+
+      if (templateType === 'rekap_kelas') {
+        // Rekap Seluruh Siswa
+        printArea.innerHTML = `
+          ${kopHTML}
+          <div class="mt-5 mb-4 text-center">
+            <h3 class="text-base font-extrabold uppercase underline">REKAPITULASI CAPAIAN HAFALAN & TAHSIN SISWA</h3>
+          </div>
+          <table class="w-full border-collapse border border-slate-800 text-xs">
+            <thead>
+              <tr class="bg-slate-100">
+                <th class="border border-slate-800 py-2 px-2 text-center w-8">No</th>
+                <th class="border border-slate-800 py-2 px-2 text-left">Nama Lengkap Siswa</th>
+                <th class="border border-slate-800 py-2 px-2 text-center">Kelas</th>
+                <th class="border border-slate-800 py-2 px-2 text-left">Target</th>
+                <th class="border border-slate-800 py-2 px-2 text-center">Iqra Tuntas</th>
+                <th class="border border-slate-800 py-2 px-2 text-center">Juz Tuntas</th>
+                <th class="border border-slate-800 py-2 px-2 text-center">Progres</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${appState.students.map((st, i) => {
+                const prog = calculateStudentProgress(st);
+                return `
+                  <tr>
+                    <td class="border border-slate-800 py-1.5 px-2 text-center">${i + 1}</td>
+                    <td class="border border-slate-800 py-1.5 px-2 font-bold">${escapeHtml(st.name)}</td>
+                    <td class="border border-slate-800 py-1.5 px-2 text-center">${escapeHtml(st.className)}</td>
+                    <td class="border border-slate-800 py-1.5 px-2">${escapeHtml(st.target)}</td>
+                    <td class="border border-slate-800 py-1.5 px-2 text-center">${(st.completedIqra || []).length}/6</td>
+                    <td class="border border-slate-800 py-1.5 px-2 text-center">${(st.completedJuz || []).join(', ') || '-'}</td>
+                    <td class="border border-slate-800 py-1.5 px-2 text-center font-bold">${prog.percent}%</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+          ${signatureHTML}
+        `;
+        return;
+      }
+
+      // Kartu Mutaba'ah Individu
+      const studentId = document.getElementById('print-student-select').value;
+      const st = appState.students.find(x => x.id === studentId);
+
+      if (!st) {
+        printArea.innerHTML = `<p class="text-center text-slate-400 py-10">Belum ada data siswa untuk dicetak.</p>`;
+        return;
+      }
+
+      const prog = calculateStudentProgress(st);
+      const stRecords = appState.records.filter(r => r.studentId === st.id).sort((a, b) => new Date(a.date) - new Date(b.date));
+      const completedIqra = st.completedIqra || [];
+      const completedJuz = st.completedJuz || [];
+
+      // Checklist Grid Kecil untuk Cetak
+      const iqraBoxes = [1, 2, 3, 4, 5, 6].map(n => `
+        <div class="border border-slate-700 px-2 py-1 text-center text-[11px] ${completedIqra.includes(n) ? 'bg-emerald-100 font-extrabold' : ''}">
+          Iqra ${n} ${completedIqra.includes(n) ? '✓' : '☐'}
+        </div>
+      `).join('');
+
+      let juzBoxes = '';
+      for (let j = 1; j <= 30; j++) {
+        const done = completedJuz.includes(j);
+        juzBoxes += `
+          <div class="border border-slate-700 py-1 text-center text-[10px] ${done ? 'bg-emerald-100 font-extrabold' : ''}">
+            J${j} ${done ? '✓' : ''}
+          </div>
+        `;
+      }
+
+      printArea.innerHTML = `
+        ${kopHTML}
+
+        <!-- Identitas Siswa -->
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-300">
+          <table class="w-full">
+            <tr><td class="py-0.5 font-semibold w-32">Nama Lengkap</td><td>: <strong>${escapeHtml(st.name)}</strong></td></tr>
+            <tr><td class="py-0.5 font-semibold">NIS / NISN</td><td>: ${escapeHtml(st.nis || '-')}</td></tr>
+            <tr><td class="py-0.5 font-semibold">Rombongan Kelas</td><td>: <strong>${escapeHtml(st.className)}</strong></td></tr>
+          </table>
+          <table class="w-full">
+            <tr><td class="py-0.5 font-semibold w-32">Kelompok Halaqah</td><td>: ${escapeHtml(st.halaqah || '-')}</td></tr>
+            <tr><td class="py-0.5 font-semibold">Target Utama</td><td>: <strong>${escapeHtml(st.target)}</strong></td></tr>
+            <tr><td class="py-0.5 font-semibold">Capaian Total</td><td>: <strong>${prog.label} (${prog.percent}%)</strong></td></tr>
+          </table>
+        </div>
+
+        <!-- Matriks Ketuntasan Iqra 1-6 & Juz 1-30 -->
+        <div class="mt-4 space-y-2.5 print-break-inside-avoid">
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">Checklist Ketuntasan Iqra (Jilid 1 – 6):</p>
+            <div class="grid grid-cols-6 gap-1">${iqraBoxes}</div>
+          </div>
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">Checklist Ketuntasan Hafalan Al-Qur'an (Juz 1 – 30):</p>
+            <div class="grid grid-cols-10 gap-1">${juzBoxes}</div>
+          </div>
+        </div>
+
+        <!-- Tabel Riwayat Setoran & Penilaian -->
+        <div class="mt-5">
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Riwayat Setoran Ziyadah, Muroja'ah, Tahsin & Tajwid:</p>
+          <table class="w-full border-collapse border border-slate-800 text-xs">
+            <thead>
+              <tr class="bg-slate-100">
+                <th class="border border-slate-800 py-2 px-2 text-center w-8">No</th>
+                <th class="border border-slate-800 py-2 px-2 text-center w-24">Tanggal</th>
+                <th class="border border-slate-800 py-2 px-2 text-center w-24">Jenis</th>
+                <th class="border border-slate-800 py-2 px-2 text-left">Materi (Iqra / Juz & Surah)</th>
+                <th class="border border-slate-800 py-2 px-2 text-center w-28">Predikat</th>
+                <th class="border border-slate-800 py-2 px-2 text-left">Catatan Tajwid</th>
+                <th class="border border-slate-800 py-2 px-2 text-center w-16">Paraf</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${stRecords.length === 0 ? `
+                <tr><td colspan="7" class="border border-slate-800 py-6 text-center text-slate-400">Belum ada riwayat setoran tercatat.</td></tr>
+              ` : stRecords.map((rec, idx) => {
+                const avg = Math.round((Number(rec.fluencyScore) + Number(rec.tajwidScore)) / 2);
+                const pred = getPredicateFromAverage(avg);
+                const mater = rec.category === 'Iqra'
+                  ? `Iqra ${rec.iqraJilid} (${rec.iqraPage || '-'})`
+                  : `Juz ${rec.juz} • ${rec.surah} (${rec.ayatStart}-${rec.ayatEnd})`;
+                return `
+                  <tr>
+                    <td class="border border-slate-800 py-1.5 px-2 text-center">${idx + 1}</td>
+                    <td class="border border-slate-800 py-1.5 px-2 text-center">${escapeHtml(rec.date)}</td>
+                    <td class="border border-slate-800 py-1.5 px-2 text-center font-semibold">${escapeHtml(rec.type)}</td>
+                    <td class="border border-slate-800 py-1.5 px-2 font-bold">${escapeHtml(mater)}</td>
+                    <td class="border border-slate-800 py-1.5 px-2 text-center font-bold">${pred.short} (${avg})</td>
+                    <td class="border border-slate-800 py-1.5 px-2 text-[11px]">${escapeHtml(rec.notes || '-')}</td>
+                    <td class="border border-slate-800 py-1.5 px-2 text-center font-bold">${rec.parentSigned ? '✓ Wali' : ''}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        ${signatureHTML}
+      `;
+    }
+
+    /**
+     * BOOTSTRAP APLIKASI SAAT HALAMAN DIMUAT
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAppState();
+      applySchoolIdentityUI();
+      initSetoranFormOptions();
+      syncClassFilters();
+      switchTab('dashboard');
+    });
+  </script>
+</body>
+</html>
